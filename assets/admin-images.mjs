@@ -18,7 +18,9 @@ function dhash(bitmap){const c=document.createElement('canvas');c.width=9;c.heig
 function dominant(bitmap){const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');x.drawImage(bitmap,bitmap.width*.2,bitmap.height*.2,bitmap.width*.6,bitmap.height*.6,0,0,48,48);const d=x.getImageData(0,0,48,48).data,buckets=new Map();
  for(let i=0;i<d.length;i+=4){const k=(d[i]>>5)+'.'+(d[i+1]>>5)+'.'+(d[i+2]>>5),b=buckets.get(k)||{n:0,r:0,g:0,b:0};b.n++;b.r+=d[i];b.g+=d[i+1];b.b+=d[i+2];buckets.set(k,b);}
  return [...buckets.values()].sort((a,b)=>b.n-a.n).slice(0,5).map(b=>({rgb:[b.r/b.n,b.g/b.n,b.b/b.n].map(Math.round),share:b.n/2304}));}
-export async function prepare(file,products){
+// What the owner typed ("Nike Air Force 1 black") is read like a file name, so the same careful matching applies.
+const withHint=(s,hint)=>hint&&s.slug?{...s,reasons:[`Matched using what you typed: “${hint}”`,...s.reasons]}:s;
+export async function prepare(file,products,hint=''){
  const type=await sniff(file);
  if(!TYPES[type])throw Error('Only JPG, PNG and WebP photos are accepted.');
  if(file.size>MAX_FILE)throw Error('Photo is larger than 25 MB.');
@@ -27,12 +29,12 @@ export async function prepare(file,products){
   const sha256=hex(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),phash=dhash(bitmap),colours=dominant(bitmap);
   let full=await toWebp(canvasOf(bitmap,1600),.86);if(full.size>2.9e6)full=await toWebp(canvasOf(bitmap,1280),.72);
   const thumb=await toWebp(canvasOf(bitmap,360),.78);
-  return {name:file.name,sha256,phash,colours,width:bitmap.width,height:bitmap.height,full,thumb,preview:URL.createObjectURL(thumb),suggestion:suggestMatch({filename:file.name,colours},products,swatchColor)};
+  return {name:file.name,sha256,phash,colours,width:bitmap.width,height:bitmap.height,full,thumb,preview:URL.createObjectURL(thumb),suggestion:withHint(suggestMatch({filename:(hint?hint+' ':'')+file.name,colours},products,swatchColor),hint)};
  }finally{bitmap.close();}
 }
 // Catalogue products grouped from the live inventory rows (Supabase is the source of truth).
 export function productsFrom(inventory){const map=new Map();for(const r of inventory){const d=r.product_data||{};if(!d.slug)continue;const p=map.get(d.slug)||{slug:d.slug,model:d.model||d.slug,brand:d.brand||'',category:d.category||'',colors:[],variants:[],photos:new Set()};
- p.variants.push({storage:d.storage,capacity:d.capacity,color:(d.colors||[]).join('/'),sku:r.sku});for(const c of d.colors||[])if(!p.colors.includes(c))p.colors.push(c);
+ const colours=d.colors?.length?d.colors:d.attributes?.color?[d.attributes.color]:[];p.variants.push({storage:d.storage,capacity:d.capacity,color:colours.join('/'),sku:r.sku});for(const c of colours)if(!p.colors.includes(c))p.colors.push(c);
  for(const ph of Array.isArray(d.images)&&d.images.length?d.images.filter(x=>x.approved):d.image?[{url:d.image,color:''}]:[])p.photos.add(JSON.stringify([ph.url,ph.color||'']));map.set(d.slug,p);}
  return [...map.values()].sort((a,b)=>a.model.localeCompare(b.model));}
 
@@ -40,6 +42,7 @@ export function mountSmartImages(tools,api,getInventory,message){
  const box=document.createElement('section');box.id='admin-smart-images';
  box.innerHTML=`<h2>Products → Smart Image Upload</h2>
 <p>Add one photo or hundreds. Photos go to a private review area first — customers never see a photo until you approve it. Suggestions use the file name, the catalogue and the photo’s colours; storage is never guessed from a photo. <strong>Tip:</strong> name files like <code>iphone_18_pro_max_burgundy.jpg</code> for the best matches.</p>
+<label class="mg-hint">Which product are these photos for? <small>(optional — e.g. “Nike Air Force 1 black” or “iPhone 15 Pro Max blue”)</small><input id="mg-photo-hint" data-hint maxlength="120" placeholder="Type the product name, then choose photos" autocomplete="off"></label>
 <div class="mg-drop" data-drop tabindex="0" role="button" aria-label="Add photos: drop files here or press Enter to choose">Drag photos here, or <span class="mg-drop-pick">choose photos</span><br><small>JPG, PNG or WebP · up to 25 MB each · from your computer or phone</small><input type="file" data-files multiple accept="image/jpeg,image/png,image/webp" hidden></div>
 <div data-queue></div>
 <p class="mg-upload-bar"><button type="button" class="btn btn-primary" data-upload hidden>Upload to review</button> <button type="button" data-retry hidden>Retry failed uploads</button> <button type="button" data-clear hidden>Clear list</button> <progress data-progress max="1" value="0" hidden></progress> <span data-upload-status role="status"></span></p>
@@ -51,6 +54,7 @@ export function mountSmartImages(tools,api,getInventory,message){
 <datalist id="mg-products"></datalist>
 <h3>Missing product images</h3><p><button type="button" data-missing>Show missing images report</button></p><div data-missing-out></div>
 <style>
+#admin-smart-images .mg-hint{display:block;font-weight:700;margin:10px 0}#admin-smart-images .mg-hint small{font-weight:400;color:#5b6b66}#admin-smart-images .mg-hint input{display:block;width:100%;margin-top:6px;min-height:48px;font-size:16px;padding:10px 12px;border:1.5px solid #cfd6d1;border-radius:12px;box-sizing:border-box}
 #admin-smart-images .mg-drop{border:2px dashed #9fb3a6;border-radius:14px;padding:26px;text-align:center;background:#f6f9f6;cursor:pointer;margin:12px 0}
 #admin-smart-images .mg-drop.is-over{background:#e6f0e8;border-color:#143b2a}
 #admin-smart-images .mg-drop-pick{color:#143b2a;font-weight:800;text-decoration:underline}
@@ -81,7 +85,7 @@ export function mountSmartImages(tools,api,getInventory,message){
  input.addEventListener('change',()=>{add([...input.files]);input.value='';});
  async function add(files){const list=products();$('[data-upload-status]').textContent=`Preparing ${files.length} photo${files.length===1?'':'s'}…`;
   for(const file of files){const item={id:crypto.randomUUID(),name:file.name,state:'preparing'};queue.push(item);drawQueue();
-   try{Object.assign(item,await prepare(file,list),{state:'ready'});
+   try{Object.assign(item,await prepare(file,list,$('[data-hint]').value.trim()),{state:'ready'});
     // Exact duplicates: keep whichever copy has the better-named (better matched) file, skip the other.
     const dup=queue.find(o=>o!==item&&o.sha256===item.sha256&&o.state==='ready');
     if(dup){const [keep,drop]=item.suggestion.score>dup.suggestion.score?[item,dup]:[dup,item];drop.state='skipped';drop.error=`Same photo as ${keep.name}`;}

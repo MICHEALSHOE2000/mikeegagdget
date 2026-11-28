@@ -199,3 +199,17 @@ test('admin screen: six actions, check, apply, history and undo',async()=>{
   await ui.load();assert.match(host.textContent,/Added 1 product/);assert.ok(host.querySelector('[data-as-undo="b1"]'));
  }finally{Object.assign(g,saved);}
 });
+
+test('photos: what the owner types picks the product, colours of new products are understood',async()=>{
+ const {suggestMatch,variantsForPhoto}=await import('../commerce/image-match.mjs');
+ const {JSDOM}=await import('jsdom');const dom=new JSDOM('');const g=globalThis,keep={document:g.document,window:g.window};g.document=dom.window.document;g.window=dom.window;
+ try{
+  const {productsFrom}=await import('../assets/admin-images.mjs');
+  const rows=[...['Black','White'].map(c=>({sku:`nike-air-force-1|Size 40 · ${c}`,product_data:{slug:'nike-air-force-1',model:'Nike Air Force 1',category:'shoes',storage:`Size 40 · ${c}`,capacity:`Size 40 · ${c}`,attributes:{size:'40',color:c},dynamic:true}})),
+   {sku:'iphone-11|64GB',product_data:{slug:'iphone-11',model:'iPhone 11',category:'iphones',storage:'64GB',capacity:'64GB',colors:['Black']}}];
+  const products=productsFrom(rows);const nike=products.find(p=>p.slug==='nike-air-force-1');assert.deepEqual(nike.colors,['Black','White']);
+  const s=suggestMatch({filename:'Nike Air Force 1 white IMG_2041.jpg',colours:[]},products);assert.equal(s.slug,'nike-air-force-1');assert.equal(s.color,'White');
+  assert.deepEqual(variantsForPhoto(nike,'White'),['nike-air-force-1|Size 40 · White']);
+  const none=suggestMatch({filename:'IMG_2041.jpg',colours:[]},products);assert.equal(none.slug,'','a bare camera file name is not matched');
+ }finally{Object.assign(g,keep);}
+});

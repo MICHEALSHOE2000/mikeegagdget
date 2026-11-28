@@ -99,7 +99,7 @@ export function mountStoreAssistant({host,api,message,reload,openTab,getOrders})
 
  host.addEventListener('click',e=>{
   const a=e.target.closest('[data-as-action]');if(a){const act=ACTIONS.find(x=>x.id===a.dataset.asAction);
-   if(act.id==='orders')return openTab?.('orders');if(act.id==='photos')return openTab?.('photos');if(act.id==='sales')return sales();
+   if(act.id==='orders')return openTab?.('orders');if(act.id==='photos'){openTab?.('photos');setTimeout(()=>globalThis.document?.getElementById('mg-photo-hint')?.focus(),300);return;}if(act.id==='sales')return sales();
    showHelp(act);if(act.id==='add'&&!box.value.trim()){box.value='Add ';box.focus();}return;}
   const ex=e.target.closest('[data-as-example]');if(ex)return insert(ex.dataset.asExample);
   if(e.target.closest('[data-as-check]'))return check();
