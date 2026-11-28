@@ -111,28 +111,7 @@ test('endpoint and admin tab are wired in',async()=>{
  const api=readFileSync(new URL('../api/admin/_quick-update.mjs',import.meta.url),'utf8');assert.doesNotMatch(api,/shop_admin_update|method:'(PATCH|POST)'/,'Quick Update only proposes; saving uses the audited manage endpoint');
  const manage=readFileSync(new URL('../api/admin/manage.mjs',import.meta.url),'utf8');assert.ok(manage.indexOf("action==='quick-update'")>manage.indexOf('requireAdmin(req)')&&manage.indexOf("action==='quick-update'")>manage.indexOf('sameOrigin(req)'),'sign-in and same-site checks run first');
  const {readdirSync}=await import('node:fs');const fns=['admin','shop'].flatMap(d=>readdirSync(new URL('../api/'+d,import.meta.url)).filter(f=>f.endsWith('.mjs')&&!f.startsWith('_')));assert.ok(fns.length<=12,'Vercel Hobby allows at most 12 functions');
- const html=readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');assert.match(html,/data-tab="quick"/);assert.match(html,/data-panel="quick"/);
-});
-test('admin screen: check, tick, apply and undo',async()=>{
- const {JSDOM}=await import('jsdom');const dom=new JSDOM('<div id="h"></div>');
- const g=globalThis,saved={document:g.document,window:g.window,confirm:g.confirm};g.document=dom.window.document;g.window=dom.window;g.confirm=()=>true;
- try{
-  const {mountQuick}=await import('../assets/admin-quick.mjs');
-  const calls=[];const api=async(path,o={})=>{calls.push([path,o.body&&JSON.parse(o.body)]);if(o.method==='POST')return {items:buildProposal(JSON.parse(o.body).text,inv)};return {updated_at:'2026-11-28T11:00:00Z'};};
-  let reloads=0;const host=dom.window.document.getElementById('h');host.scrollIntoView=()=>{};
-  mountQuick(host,{api,message:()=>{},reload:()=>{reloads++;}});
-  const out=host.querySelector('[data-q-results]');out.scrollIntoView=()=>{};
-  host.querySelector('#adm-q-text').value='iphone 13 256 430k\n17 pro max 256 1.9m\nnokia 20k';
-  host.querySelector('[data-q-read]').click();await new Promise(r=>setTimeout(r,10));
-  assert.match(out.textContent,/Apply 1 change/);assert.match(out.textContent,/couldn’t tell/);
-  host.querySelector('[data-q-all="1"]').click();assert.match(out.textContent,/Apply 4 changes/);
-  out.querySelector('[data-q-apply]').click();await new Promise(r=>setTimeout(r,10));
-  const saves=calls.filter(c=>c[1]&&c[1].sku);assert.equal(saves.length,4);assert.deepEqual(saves[0][1],{sku:'iphone-13|256GB',price:430000,enabled:true,updatedAt:'2026-11-28T10:00:00Z'});
-  assert.match(out.textContent,/4 changes are live/);assert.equal(reloads,1);
-  out.querySelector('[data-q-undo]').click();await new Promise(r=>setTimeout(r,10));
-  const undos=calls.filter(c=>c[1]&&c[1].sku).slice(4);assert.equal(undos.length,4);assert.deepEqual(undos.at(-1)[1],{sku:'iphone-13|256GB',price:415000,enabled:true,updatedAt:'2026-11-28T11:00:00Z'});
-  assert.match(out.textContent,/4 changes undone/);
- }finally{Object.assign(g,saved);}
+ const html=readFileSync(new URL('../admin/index.html',import.meta.url),'utf8');assert.match(html,/id="admin-assistant-host"/);
 });
 test('sign-in links return to the preview being tested, and to the shop in production',async()=>{
  const {default:login}=await import('../api/admin/login.mjs');

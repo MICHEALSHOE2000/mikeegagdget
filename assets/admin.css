@@ -169,3 +169,23 @@
 .adm-q-bar p{margin:0}
 .adm-q-done h2{margin-top:0}
 .adm-q-done .adm-big{margin:12px 0}
+/* Store Assistant (Home) */
+.adm-as{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0 22px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.adm-as-label{display:block;font-weight:800;font-size:19px;margin-bottom:10px}
+.adm-as-text{width:100%;min-height:120px;font:inherit;font-size:17px;line-height:1.5;padding:14px;border:1.5px solid var(--line);border-radius:14px;resize:vertical;box-sizing:border-box}
+.adm-as-text:focus{outline:2px solid var(--g);border-color:var(--g)}
+.adm-as-row{display:flex;gap:10px;margin-top:10px}.adm-as-row .adm-big{flex:1}
+.adm-as-mic{min-height:54px;border-radius:12px;padding:0 16px;font-size:16px}
+.adm-as-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:700px){.adm-as-actions{grid-template-columns:repeat(3,1fr)}}
+.adm-as-action{display:flex;align-items:center;gap:10px;min-height:58px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#f7f9f8;font:inherit;font-weight:700;font-size:15.5px;text-align:left;cursor:pointer;color:inherit}
+.adm-as-action span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e6efe9;font-size:17px;flex:none}
+.adm-as-action:active{transform:scale(.98)}
+.adm-as-help{margin-top:12px;padding:12px;border-radius:14px;background:#f7f9f8}.adm-as-help p{margin:0 0 8px;font-size:14px;color:#5b6b66}
+.adm-as-help .adm-q-chip{margin:0 6px 6px 0;text-align:left}
+.adm-as-sales{width:100%;border-collapse:collapse}.adm-as-sales th,.adm-as-sales td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}.adm-as-sales td:last-child{text-align:right}
+.adm-as-summary{margin:0 0 6px;font-weight:700}
+.adm-as-tools{margin:6px 0}
+.adm-as-history{margin-top:16px}.adm-as-history summary{cursor:pointer;font-weight:700;padding:8px 0}
+.adm-as-hist{list-style:none;padding:0;margin:0}.adm-as-hist li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.adm-as-hist small{display:block;color:#5b6b66;font-size:13px}.adm-as-src{font-style:italic}

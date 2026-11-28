@@ -170,3 +170,32 @@ test('new products appear in the shop list and have a database-driven page',asyn
  const {readFileSync}=await import('node:fs');const vercel=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url),'utf8'));
  assert.ok(vercel.rewrites.some(r=>r.source==='/item/:slug'&&r.destination==='/item/index.html'));
 });
+
+test('admin screen: six actions, check, apply, history and undo',async()=>{
+ const {JSDOM}=await import('jsdom');const dom=new JSDOM('<div id="h"></div>');
+ const g=globalThis,saved={document:g.document,window:g.window,confirm:g.confirm};g.document=dom.window.document;g.window=dom.window;g.confirm=()=>true;
+ try{
+  const {mountStoreAssistant}=await import('../assets/admin-assistant.mjs');
+  const calls=[];let tabs=[];
+  const api=async(path,o={})=>{const body=o.body&&JSON.parse(o.body);calls.push([path,body]);
+   if(path.includes('kind=history'))return [{id:'b1',summary:'Added 1 product',created_at:'2026-11-28T18:00:00Z',ops:[{}],source_text:'Add Itel A70 for 75k'}];
+   if(body?.action==='assistant-plan')return {items:plan(body.text,inv)};
+   if(body?.action==='assistant-apply')return {batch:'b2',count:body.ops.length};
+   if(body?.action==='assistant-undo')return {report:[{sku:'x',result:'restored'}]};};
+  const host=dom.window.document.getElementById('h');
+  const ui=mountStoreAssistant({host,api,message:()=>{},openTab:t=>tabs.push(t),getOrders:()=>[{status:'paid',amount_ngn:300000,created_at:new Date().toISOString()}],reload:()=>{}});
+  assert.equal(host.querySelectorAll('[data-as-action]').length,6);
+  host.querySelector('[data-as-action="orders"]').click();host.querySelector('[data-as-action="photos"]').click();assert.deepEqual(tabs,['orders','photos']);
+  host.querySelector('[data-as-action="sales"]').click();assert.match(host.textContent,/₦300,000/);
+  host.querySelector('[data-as-action="add"]').click();assert.equal(host.querySelector('#adm-as-text').value,'Add ');
+  host.querySelector('#adm-as-text').value='Add Nike Air Force 1, sizes 40 to 45, for 65k\nIncrease all iPhone prices by 10k\nAdd Samsung A15 for 150k';
+  host.querySelector('[data-as-check]').click();await new Promise(r=>setTimeout(r,10));
+  assert.match(host.textContent,/Apply 10 changes/);assert.match(host.textContent,/already sell/);
+  host.querySelector('[data-as-none="1"]').click();assert.match(host.textContent,/Apply 6 changes/);
+  host.querySelector('[data-as-apply]').click();await new Promise(r=>setTimeout(r,10));
+  const applied=calls.find(c=>c[1]?.action==='assistant-apply')[1];assert.equal(applied.ops.length,6);assert.ok(applied.ops.every(o=>o.op==='create'));assert.equal(applied.summary,'Added 1 product');
+  assert.match(host.textContent,/6 changes are live/);assert.match(host.innerHTML,/\/item\/nike-air-force-1/);
+  host.querySelector('[data-as-undo="b2"]').click();await new Promise(r=>setTimeout(r,10));assert.match(host.textContent,/1 change undone/);
+  await ui.load();assert.match(host.textContent,/Added 1 product/);assert.ok(host.querySelector('[data-as-undo="b1"]'));
+ }finally{Object.assign(g,saved);}
+});
