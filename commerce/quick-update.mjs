@@ -30,7 +30,7 @@ export function normalize(text){
   .replace(/\b(uk|london)[\s-]?used\b/g,'ukused').replace(/\bbrand[\s-]?new\b/g,'brandnew').replace(/\bopen[\s-]?box\b/g,'openbox')
   .replace(/[^a-z0-9.\s]+/g,' ').replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
 }
-const tokens=s=>normalize(s).split(' ').filter(Boolean);
+export const tokens=s=>normalize(s).split(' ').filter(Boolean);
 const core=model=>tokens(model).filter(t=>!BRAND.has(t));
 
 /** Split a message into one instruction per line/sentence/comma, without breaking "650,000" or "1.2m". */
@@ -56,7 +56,7 @@ export function indexInventory(inventory){
 }
 
 // Longest model name whose words appear, in order and next to each other, in the message.
-function findModel(toks,index){
+export function findModel(toks,index){
  let best=null;
  for(const m of index){const n=m.core.length;for(let i=0;i+n<=toks.length;i++){if(m.core.every((t,j)=>toks[i+j]===t)){if(!best||n>best.m.core.length||(n===best.m.core.length&&m.key.length>best.m.key.length))best={m,at:i};break;}}}
  return best;

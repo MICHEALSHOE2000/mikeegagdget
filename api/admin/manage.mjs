@@ -6,6 +6,7 @@ import {buildItems,feedStats,SITE,FEED_PATH} from '../../commerce/merchant.mjs';
 import pages from '../../commerce/merchant-products.mjs';
 import {LEAD_STATUSES,KNOWLEDGE,knowledgeMap} from '../../commerce/assistant.mjs';
 import {quickUpdate} from './_quick-update.mjs';
+import {assistantPost,history} from './_store-assistant.mjs';
 const ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // Status, notes, pause/resume, attention, read and manual replies for one conversation.
 export async function updateConversation(b,{dbi=db,sendWa}={}){
@@ -87,15 +88,19 @@ export default async function handler(req,res){
     const id=String(req.query?.id||'');if(!ID.test(id))return reply(res,400,{error:'Unknown conversation.'});
     return reply(res,200,(await db(`shop_assistant_conversations?id=eq.${id}&select=id,channel,transcript,state,last_customer_at,ai_paused`))[0]||null);
    }
+   if(kind==='history')return reply(res,200,await history());
    if(kind==='knowledge'){
     const rows=await db('shop_assistant_knowledge?select=key,title,content,status,updated_at').catch(()=>[]);
     return reply(res,200,[...knowledgeMap(rows).values()].map(({key,title,content,status,source,updatedAt})=>({key,title,content,status,source,updatedAt})));
    }
-   return reply(res,400,{error:'Choose inventory, orders, reservations, merchant, conversations or knowledge.'});
+   return reply(res,400,{error:'Choose inventory, orders, reservations, merchant, conversations, knowledge or history.'});
   }
   if(!sameOrigin(req))return reply(res,403,{error:'Use the administrator page.'});
   // Quick Update only proposes changes; nothing is saved by this call.
-  if(req.method==='POST')return req.body?.action==='quick-update'?reply(res,...await quickUpdate(req.body)):reply(res,400,{error:'Unknown action.'});
+  if(req.method==='POST'){
+   if(req.body?.action==='quick-update')return reply(res,...await quickUpdate(req.body));
+   const out=await assistantPost(req.body,user);return out?reply(res,...out):reply(res,400,{error:'Unknown action.'});
+  }
   // Mikee AI inbox and knowledge base.
   if(req.body?.conversationId)return reply(res,...await updateConversation(req.body));
   if(req.body?.knowledgeKey)return reply(res,...await updateKnowledge(req.body,user));

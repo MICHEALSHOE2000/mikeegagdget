@@ -253,6 +253,10 @@
     {
       "source": "/api/whatsapp",
       "destination": "/api/shop/settings?op=whatsapp"
+    },
+    {
+      "source": "/item/:slug",
+      "destination": "/item/index.html"
     }
   ]
 }
