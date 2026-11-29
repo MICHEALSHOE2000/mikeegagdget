@@ -34,3 +34,9 @@
 .mg-footer-pay .mg-pay-strong{border-color:#bd913b;color:#d8b25a}
 @media(max-width:1000px){.mg-footer-main{grid-template-columns:repeat(2,1fr)}.mg-footer-brand{grid-column:1/-1}}
 @media(max-width:560px){.mg-footer-inner{width:calc(100% - 36px)}.mg-footer-main{gap:28px 20px;padding:40px 0 28px}.mg-footer-promise .mg-footer-inner{justify-content:flex-start;font-size:11.5px}.mg-footer-bottom{flex-direction:column;align-items:flex-start}.mg-footer{padding-bottom:76px}}
+/* Brand mark (logo option C, Nov 2026): gold tile with a line "M", used in the header and footer on every page. */
+.brand .brand-mark,.store-home .brand-mark,body:not(.store-home) .brand-mark,.location-top .brand-mark,.mg-footer-mark{background:url(/images/brand/mikee-icon.svg) center/contain no-repeat!important;color:transparent!important;font-size:0!important;border-radius:22%!important;box-shadow:none!important;overflow:hidden}
+.brand .brand-mark::before,.brand .brand-mark::after,.mg-footer-mark::before,.mg-footer-mark::after{content:none!important}
+.site-header .brand>span:not(.brand-mark){text-transform:uppercase;letter-spacing:-.01em;font-weight:800}
+.site-header .brand .brand-second{letter-spacing:.28em!important;color:#a8812f!important;font-weight:700}
+.store-home .site-header .brand .brand-second{color:#a8812f!important}
