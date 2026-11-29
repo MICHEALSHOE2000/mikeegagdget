@@ -51,6 +51,7 @@ export default async function handler(req,res){
   if(order.paymentMethod==='bank_transfer'){
    // Saved as pending_payment; nothing ships until the transfer is confirmed in Admin.
    try{await db('rpc/shop_bank_transfer_begin',{method:'POST',body:{p_reference:result.reference}});}catch(e){logCheckout('bank_transfer',req,e.message);return reply(res,409,{error:'This order cannot be switched to bank transfer. Refresh checkout and try again.'});}
+   await notifyOrder(db,result.reference,['admin_new_order']);
    return reply(res,200,{provider:'bank_transfer',reference:result.reference,url:complete});
   }
   if(financed){
@@ -58,6 +59,7 @@ export default async function handler(req,res){
    let session;try{session=await db('rpc/shop_credit_direct_begin',{method:'POST',body:{p_reference:result.reference,p_session_id:newSessionId()}});}catch(e){logCheckout('credit_direct',req,e.message);return reply(res,409,{error:'This order cannot use Pay Small Small. Refresh checkout and try again, or pay outright.'});}
    const transaction=createCreditDirectTransaction({sessionId:session.sessionId,customerEmail:session.email,customerPhone:session.phone,products:session.products,metaData:result.reference});
    if(transaction.totalAmount!==Number(result.amount_ngn))throw Error('Order total mismatch.');
+   await notifyOrder(db,result.reference,['admin_new_order']);
    return reply(res,200,{provider:'credit_direct',reference:result.reference,publicKey:config.publicKey,isLive:config.isLive,transaction,signature:signCreditDirectTransaction(transaction,config.privateKey),linkToken:linkToken(result.reference,config.privateKey,transaction.sessionId)});
   }
   if(result.authorization_url)return reply(res,200,{url:result.authorization_url});
@@ -66,6 +68,7 @@ export default async function handler(req,res){
   const tx=await paystack('/transaction/initialize',{email:order.customer.email,amount:result.amount_ngn*100,currency:'NGN',reference:result.reference,callback_url:callback,metadata:{order_reference:result.reference}});
   const url=new URL(tx.authorization_url);if(url.protocol!=='https:'||url.hostname!=='checkout.paystack.com')throw Error('Invalid payment destination.');
   await db('shop_orders?reference=eq.'+encodeURIComponent(result.reference),{method:'PATCH',body:{authorization_url:url.href}});
+  await notifyOrder(db,result.reference,['admin_new_order']);
   return reply(res,200,{url:url.href});
  }catch(e){logCheckout('unexpected',req,e.message);return reply(res,503,{error:e.message});}
 }
