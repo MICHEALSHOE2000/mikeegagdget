@@ -15,7 +15,7 @@ export default async function handler(req,res){
  if(!Array.isArray(deliveryRates)||!deliveryRates.length)deliveryRates=seedRows();
  try{featuredProducts=(await db('shop_home_settings?id=eq.store&select=featured_slugs'))[0]?.featured_slugs||[];}catch{}
  // Reviews exist only after the reviews table has been created and an administrator has published real ones.
- try{const rows=await db('shop_reviews?published=eq.true&select=display_name,body,rating,review_date,product_slug,photo_url,photo_consent,order_reference&order=review_date.desc.nullslast,created_at.desc&limit=60');
+ try{const rows=await db('shop_reviews?published=eq.true&select=*&order=review_date.desc.nullslast,created_at.desc&limit=60');
   const refs=[...new Set(rows.map(r=>r.order_reference).filter(Boolean))];let paid=new Set();
   if(refs.length)try{paid=new Set((await db('shop_orders?select=reference&status=eq.paid&reference='+encodeURIComponent(skuFilter(refs)))).map(o=>o.reference));}catch{}
   reviews.items=rows.map(r=>publicReview(r,paid));}catch{}

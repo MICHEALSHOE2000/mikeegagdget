@@ -48,17 +48,36 @@ async function openQuick(slug){
 
 // ---- Reviews (only real, administrator-published ones; the section stays hidden when there are none) ----
 const stars=n=>Number.isInteger(n)&&n>=1&&n<=5?`<span class="mg-stars" role="img" aria-label="${n} out of 5 stars">${'★'.repeat(n)}<span aria-hidden="true">${'☆'.repeat(5-n)}</span></span>`:'';
-function reviewCard(r){return `<li class="mg-review">${r.photo?`<img src="${escape(r.photo)}" alt="" width="56" height="56" loading="lazy">`:''}<div>${stars(r.rating)}<blockquote>${escape(r.body)}</blockquote><p class="mg-review-by">${escape(r.name)}${r.verified?' · <span class="mg-verified">Verified purchase</span>':''}${r.date?` · <time datetime="${escape(r.date)}">${escape(new Date(r.date+'T00:00:00').toLocaleDateString('en-NG',{month:'short',year:'numeric'}))}</time>`:''}</p></div></li>`;}
+// "Loved by customers": real photos, videos and words from buyers, entered by the owner in Admin → Reviews.
+// Nothing here is generated; the section stays hidden until at least one review is published.
+const when=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-NG',{month:'short',year:'numeric'}):'';
+function reviewCard(r,i){
+ const media=r.video?`<video src="${escape(r.video)}" ${r.photos[0]?`poster="${escape(r.photos[0])}"`:''} muted loop playsinline preload="metadata" aria-hidden="true"></video><span class="mg-love-play" aria-hidden="true">▶</span>`:r.photos[0]?`<img src="${escape(r.photos[0])}" alt="" loading="lazy" decoding="async">`:'';
+ const who=[r.name,r.place].filter(Boolean).join(', ');
+ return `<li class="mg-love-card${media?'':' is-text'}"><button type="button" data-love="${i}" aria-label="Read ${escape(r.name)}’s review${r.video?' and watch their video':''}">${media}<span class="mg-love-copy">${stars(r.rating)}<q>${escape(r.body)}</q><span class="mg-love-by"><b>${escape(who)}</b>${r.device?`<small>${escape(r.device)}</small>`:''}</span>${r.verified?'<span class="mg-verified">✓ Verified buyer</span>':''}</span></button></li>`;
+}
+function openReview(r){
+ let d=document.querySelector('.mg-love-dialog');if(!d){d=document.createElement('dialog');d.className='mg-love-dialog';document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close();});d.addEventListener('close',()=>d.querySelector('video')?.pause());}
+ const media=[r.video?`<video src="${escape(r.video)}" controls playsinline autoplay ${r.photos[0]?`poster="${escape(r.photos[0])}"`:''}></video>`:'',...r.photos.slice(r.video?0:0).map(u=>`<img src="${escape(u)}" alt="Photo from ${escape(r.name)}" loading="lazy">`)].filter(Boolean).join('');
+ d.innerHTML=`<div class="mg-love-full"><button type="button" class="mg-love-x" data-close aria-label="Close">×</button>${media?`<div class="mg-love-media">${media}</div>`:''}<div class="mg-love-text">${stars(r.rating)}<blockquote>${escape(r.body)}</blockquote><p><b>${escape([r.name,r.place].filter(Boolean).join(', '))}</b>${r.device?` · ${escape(r.device)}`:''}${r.date?` · <time datetime="${escape(r.date)}">${escape(when(r.date))}</time>`:''}</p>${r.verified?'<p class="mg-verified">✓ Verified buyer</p>':''}</div></div>`;
+ typeof d.showModal==='function'?d.showModal():d.setAttribute('open','');
+}
 async function reviews(){
  const home=document.querySelector('[data-reviews]'),slug=document.body.dataset.productSlug;
  if(!home&&!slug)return;
  const data=(await loadSettings()).reviews;if(!data)return;
- const items=(data.items||[]).filter(r=>slug?r.productSlug===slug:true).slice(0,slug?4:6);
+ const items=(data.items||[]).map(r=>({photos:[],...r,photos:r.photos?.length?r.photos:(r.photo?[r.photo]:[])})).filter(r=>slug?r.productSlug===slug:true).slice(0,slug?6:12);
  if(!items.length&&!data.googleUrl)return;
  const google=data.googleUrl?`<a class="mg-google" href="${escape(data.googleUrl)}" target="_blank" rel="noopener">Read our Google reviews ↗</a>`:'';
- const html=`<div class="store-heading"><div><p class="eyebrow">CUSTOMER REVIEWS</p><h2 id="reviews-title">${slug?'What buyers of this device say':'What our customers say'}</h2></div>${google}</div>${items.length?`<ul class="mg-reviews">${items.map(reviewCard).join('')}</ul>`:''}`;
- if(home){home.innerHTML=html;home.hidden=false;}
- else if(items.length||google){const s=document.createElement('section');s.className='mg-product-reviews';s.setAttribute('aria-labelledby','reviews-title');s.innerHTML=html;(document.querySelector('main')||document.body).append(s);}
+ const allVerified=items.length&&items.every(r=>r.verified),withMedia=items.some(r=>r.video||r.photos.length);
+ const sub=`Real ${withMedia?'photos and videos':'words'} from ${allVerified?'verified buyers':'our customers'}`;
+ const html=`<div class="store-heading mg-love-head"><div><h2 id="reviews-title">${slug?'Loved by buyers of this device':'Loved by customers'} <span class="mg-live"><i aria-hidden="true"></i>LIVE</span></h2><p>${sub}</p></div>${google}</div>${items.length?`<ul class="mg-love" role="list">${items.map(reviewCard).join('')}</ul>`:''}`;
+ let host=home;
+ if(!host){host=document.createElement('section');host.className='store-section mg-product-reviews';host.setAttribute('aria-labelledby','reviews-title');(document.querySelector('main')||document.body).append(host);}
+ host.innerHTML=html;host.hidden=false;
+ host.addEventListener('click',e=>{const b=e.target.closest('[data-love]');if(b)openReview(items[+b.dataset.love]);});
+ // Videos play silently only while on screen (and never for visitors who prefer less motion).
+ if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const io=new IntersectionObserver(es=>{for(const e of es){const v=e.target;e.isIntersecting?v.play().catch(()=>{}):v.pause();}},{threshold:.6});host.querySelectorAll('.mg-love video').forEach(v=>io.observe(v));}
 }
 
 // ---- Account page: saved items and order tracking ----

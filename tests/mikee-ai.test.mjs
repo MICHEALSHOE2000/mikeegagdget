@@ -278,7 +278,7 @@ test('WhatsApp adapter: disabled by default; when configured it verifies Meta si
 test('website: launcher on shop pages only, lazy chat, accessible widget, no secrets in browser code, admin tab, server-only tables',()=>{
  for(const p of ['index.html','iphone-16-pro-max/index.html'])assert.match(read(p),/\/assets\/assistant-launcher\.js/,p);
  for(const p of ['checkout/index.html','admin/index.html','cart/index.html'])assert.doesNotMatch(read(p),/assistant-launcher/,p);
- const launcher=read('assets/assistant-launcher.js');assert.ok(launcher.length<3000,'launcher stays tiny');assert.match(launcher,/import\('\/assets\/assistant\.js'\)/);assert.doesNotMatch(launcher,/openAssistant\(\)\s*;?\s*\}\)\(\)/,'never opens by itself');
+ const launcher=read('assets/assistant-launcher.js');assert.ok(launcher.length<6500,'launcher stays tiny (chat menu: WhatsApp, Mikee AI, call)');assert.match(launcher,/Chat with a person/);assert.match(launcher,/Ask Mikee AI/);assert.match(launcher,/tel:\+2347086865133/);assert.match(launcher,/import\('\/assets\/assistant\.js'\)/);assert.doesNotMatch(launcher,/openAssistant\(\)\s*;?\s*\}\)\(\)/,'never opens by itself');
  for(const f of ['assets/assistant.js','assets/assistant-launcher.js','assets/admin-ai.mjs'])assert.doesNotMatch(read(f),/OPENAI_API_KEY|sk-[A-Za-z0-9]{10}|SERVICE_ROLE|supabase\.co|WHATSAPP_ACCESS_TOKEN/i,f);
  const w=read('assets/assistant.js');for(const s of ['Mikee AI','Your Personal Gadget Shopping Assistant','aria-modal="true"','role="log"','Demo mode','data-min','data-close','data-new','e.key===\'Enter\'&&!e.shiftKey','Mikee AI is typing'])assert.ok(w.includes(s),s);
  assert.match(read('assets/assistant.css'),/prefers-reduced-motion/);
