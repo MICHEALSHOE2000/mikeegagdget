@@ -9,7 +9,7 @@ const WA_TEXT='Tap here to order on WhatsApp.';
 async function refreshLive(product){
  const ctrl=typeof AbortController==='function'?new AbortController():null;const timer=setTimeout(()=>ctrl?.abort(),8000);
  try{const r=await fetch('/api/shop/catalog',{signal:ctrl?.signal});if(!r.ok)throw Error('catalogue '+r.status);const rows=await r.json();let changed=false;
-  for(const v of product.variants){const live=rows.find(x=>x.sku===product.slug+'|'+v.storage);if(live){changed=true;Object.assign(v,{price:live.price,originalPrice:live.originalPrice,deal:live.deal,enabled:live.enabled,capacity:live.capacity||v.capacity,condition:live.condition||v.condition,colors:live.colors,image:live.image,images:live.images,stockStatus:live.stockStatus,stockQty:live.stockQty,connectivity:live.connectivity??v.connectivity,activation:live.activation??v.activation,simNote:live.simNote??v.simNote,colourNote:live.colourNote??v.colourNote,description:live.description});}}
+  for(const v of product.variants){const live=rows.find(x=>x.sku===product.slug+'|'+v.storage);if(live){changed=true;product.brand=live.brand;product.category=live.category;Object.assign(v,{price:live.price,originalPrice:live.originalPrice,deal:live.deal,enabled:live.enabled,capacity:live.capacity||v.capacity,condition:live.condition||v.condition,colors:live.colors,image:live.image,images:live.images,stockStatus:live.stockStatus,stockQty:live.stockQty,connectivity:live.connectivity??v.connectivity,activation:live.activation??v.activation,simNote:live.simNote??v.simNote,colourNote:live.colourNote??v.colourNote,description:live.description});}}
   return changed;}
  catch(e){logIssue('live_catalogue_unavailable',{sku:product.slug,message:e?.name==='AbortError'?'timeout':e?.message});return false;}
  finally{clearTimeout(timer);}
@@ -79,6 +79,7 @@ export async function mountProductSelection(product){
   // A choice with only one option is already selected: don't style it like something to tap.
   for(const g of panel.querySelectorAll('.selector-pills'))g.classList.toggle('is-only',g.querySelectorAll('button').length===1);
   panel.querySelector('[data-condition-label]').textContent=state.condition;
+  if(product.brand==='Apple'||product.slug.startsWith('iphone-'))import('./iphone-plan.js').then(m=>m.teaser(panel,product,valid?v:null,state.color)).catch(()=>{});
   panel.querySelector('[data-color-label]').textContent='Selected color: '+(state.color||'To confirm for the exact unit');
   panel.querySelector('[data-product-price]').textContent=v?(v.reviewRequired?'Not available yet':v.price>0?money(v.price):'Not available yet'):'Combination unavailable';
   panel.querySelector('[data-original-price]').textContent=v?.deal?money(v.originalPrice):'';

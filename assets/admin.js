@@ -21,8 +21,8 @@ async function api(path,options={}){const r=await fetch(path,{...options,headers
 const signedIn=on=>{$('admin-signin-wrap').hidden=on;$('admin-tools').hidden=!on;};
 
 // ---------- Sections (tabs) ----------
-const TABS=['home','quick','orders','reservations','ai','products','deals','photos','reviews','merchant','delivery','settings'];
-function openTab(name,{scroll=true}={}){if(!TABS.includes(name))name='home';for(const b of document.querySelectorAll('[data-tab]'))b.classList.toggle('is-active',b.dataset.tab===name);for(const p of document.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==name;try{sessionStorage.setItem('mikee-admin-tab',name);}catch{}if(scroll)scrollTo({top:0,behavior:'smooth'});}
+const TABS=['iphone-plan','home','quick','orders','reservations','ai','products','deals','photos','reviews','merchant','delivery','settings'];
+function openTab(name,{scroll=true}={}){if(!TABS.includes(name))name='home';if(name==='iphone-plan')import('./admin-iphone-plan.mjs').then(m=>m.mountPlanAdmin(document.querySelector('[data-panel=iphone-plan]'),api)).catch(()=>message('Unable to load applications.','error'));for(const b of document.querySelectorAll('[data-tab]'))b.classList.toggle('is-active',b.dataset.tab===name);for(const p of document.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==name;try{sessionStorage.setItem('mikee-admin-tab',name);}catch{}if(scroll)scrollTo({top:0,behavior:'smooth'});}
 document.querySelector('.adm-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)openTab(b.dataset.tab);});
 
 // ---------- Plain-language labels ----------

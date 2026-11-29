@@ -18,6 +18,7 @@
 <button type="button" data-tab="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Mikee AI<b data-badge="ai" hidden></b></button>
 <button type="button" data-tab="merchant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 12h-13Z"/><path d="M9 7a3 3 0 0 1 6 0"/><path d="m9.5 13 2 2 3.5-3.5"/></svg>Google Shopping</button>
 <button type="button" data-tab="delivery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>Delivery prices</button>
+<button type="button" data-tab="iphone-plan">iPhone Plan Applications</button>
 <button type="button" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Settings</button>
 </nav>
 <div class="adm-panels">
@@ -37,6 +38,7 @@
 <section class="adm-panel" data-panel="deals" hidden><h1>Hot Deals &amp; homepage</h1><p class="adm-lead">Choose which phones appear in Hot Deals and at the top of the homepage. Nothing changes on the website until you tap <strong>Publish</strong>.</p><section id="admin-deals" class="adm-box"></section><section id="admin-home" class="adm-box"></section></section>
 <section class="adm-panel" data-panel="photos" hidden><h1>Photos</h1><p class="adm-lead">Add product photos. A photo only appears on the website after you approve it.</p><div id="admin-photos-host"></div></section>
 <section class="adm-panel" data-panel="reviews" hidden><h1>Customer reviews</h1><p class="adm-lead">Add real reviews from real customers only.</p><div id="admin-reviews-host"></div></section>
+<section class="adm-panel" data-panel="iphone-plan" hidden></section>
 <section class="adm-panel" data-panel="settings" hidden><h1>Settings</h1><form id="admin-settings" class="adm-box"><label>WhatsApp community invite link<small>Paste the “Invite to group via link” address from WhatsApp. Leave empty to hide the community box.</small><input name="communityUrl" type="url" placeholder="https://chat.whatsapp.com/…"></label><label>Google reviews link<small>Your Google Business Profile reviews page.</small><input name="googleReviewsUrl" type="url" placeholder="https://g.page/r/…/review"></label><label>Reservation holding time (hours)<small>How long a confirmed reservation is held for the customer before it expires. Usually 24.</small><input name="holdHours" type="number" inputmode="numeric" min="1" max="168" step="1" placeholder="24"></label><label>Credit Direct notes (private)<small>For your own notes only. This does not switch anything on.</small><textarea name="financingNotes"></textarea></label><button type="submit" class="btn btn-primary adm-big">Save settings</button></form><div id="admin-advanced-host"></div></section>
 </div></section>
 <p id="admin-message" class="adm-toast" role="status" aria-live="polite"></p>

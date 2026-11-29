@@ -202,3 +202,5 @@ if($('financing-selection')){const sku=query.get('sku')||query.get('phone'),v=fi
   if(!ready){busy(button,false);say(`This option can’t be paid for online yet. ${waLink}`);logIssue('financing_not_purchasable',{sku});return;}
   try{add(v.sku||sku,color,false);location.assign('/checkout/?payment=credit_direct');setTimeout(()=>busy(button,false),12000);}catch(err){busy(button,false);say(escape(err.message)+' '+waLink);logIssue('financing_add_failed',{sku,message:err.message});}});
 }
+
+if(document.getElementById('financing-selection'))import('./iphone-plan.js').then(m=>m.hub(data)).catch(()=>{});

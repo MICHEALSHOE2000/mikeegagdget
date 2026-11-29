@@ -4,6 +4,7 @@ import {publicReview} from '../../commerce/reviews.mjs';
 import {skuFilter} from '../../commerce/home-render.mjs';
 import {seedRows} from '../../commerce/delivery-rates.mjs';
 export default async function handler(req,res){
+ if(req.query?.op==="iphone-plan"){const {planPublic}=await import("../_iphone-plan.mjs");return planPublic(req,res);}
  // The sales assistant shares this function (/api/assistant rewrites here).
  if(req.query?.op==='assistant'){const {assistantHandler}=await import('../_assistant.mjs');return assistantHandler(req,res);}
  if(req.query?.op==='whatsapp'){const {whatsappHandler}=await import('../_ai-whatsapp.mjs');return whatsappHandler(req,res);}
