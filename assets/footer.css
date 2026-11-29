@@ -40,3 +40,6 @@
 .site-header .brand>span:not(.brand-mark){text-transform:uppercase;letter-spacing:-.01em;font-weight:800}
 .site-header .brand .brand-second{letter-spacing:.28em!important;color:#a8812f!important;font-weight:700}
 .store-home .site-header .brand .brand-second{color:#a8812f!important}
+
+/* New logo on landing pages (phone-shaped mark replaced) */
+.intent-brand-mark{width:40px!important;height:40px!important;border:0!important;border-radius:22%!important;box-shadow:none!important;background:url(/images/brand/mikee-icon.svg) center/contain no-repeat!important}.intent-brand-mark::before,.intent-brand-mark::after{content:none!important}

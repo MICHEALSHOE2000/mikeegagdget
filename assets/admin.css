@@ -173,3 +173,5 @@
    on phones they still scroll sideways, with a visible scrollbar and a fade so it's clear there is more. */
 @media (min-width:760px){.adm-tabs{flex-wrap:wrap;overflow:visible}}
 @media (max-width:759px){.adm-tabs{scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 85%,#0000);mask-image:linear-gradient(90deg,#000 85%,#0000)}.adm-tabs::-webkit-scrollbar{display:block;height:4px}.adm-tabs::-webkit-scrollbar-thumb{background:#c9cfc8;border-radius:4px}}
+
+.adm-mark{background:url(/images/brand/mikee-icon.svg) center/contain no-repeat!important;color:transparent!important;font-size:0!important;border-radius:22%!important}
