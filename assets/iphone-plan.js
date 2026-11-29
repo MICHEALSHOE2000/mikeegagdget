@@ -19,14 +19,14 @@ export async function teaser(panel,product,v,color){
  const sku=product.slug+'|'+v.storage,{months,frequency}=terms(s);
  const data=await quote(sku,months,frequency);if(generation!==lastRender||data.device.price!==v.price)return;
  style();document.body.classList.add('plan-store-page');const button=document.createElement('button');button.type='button';button.className='plan-teaser';
- button.innerHTML='Or pay '+ngn(data.quote.deposit)+' today + from '+ngn(data.quote.regular)+'/'+(frequency==='weekly'?'week':'month')+'<small>In-store iPhone Plan ›</small>';
+ button.innerHTML='Or pay '+ngn(data.quote.deposit)+' at the store + from '+ngn(data.quote.regular)+'/'+(frequency==='weekly'?'week':'month')+'<small>'+s.deposit_bps/100+'% upfront · In-store only, Ikeja ›</small>';
  panel.querySelector('.price-display')?.after(button);
  button.onclick=()=>calculator(button,s,{...data.device,color},months,frequency);
  }catch{/* The existing purchase controls remain available when quotes are offline. */}
 }
 export function calculator(opener,s,d,months,frequency){
  style();const dialog=document.createElement('dialog');dialog.className='plan-sheet';dialog.setAttribute('aria-labelledby','plan-title');
- dialog.innerHTML='<button class="plan-x" aria-label="Close calculator">×</button><h2 id="plan-title">In-store iPhone Plan</h2>'+device(d)+'<div class="plan-amount">Pay today<strong class="plan-value" data-deposit></strong></div><span>Repayment duration</span><div class="plan-choices" data-months></div><span>Payment frequency</span><div class="plan-choices" data-frequency></div><div aria-live="polite"><strong class="plan-value" data-period></strong><small data-count></small></div><details><summary>See repayment breakdown</summary><div data-breakdown></div></details>'+requirements+'<a class="plan-primary" data-apply>Apply for this plan</a><small class="plan-note">Subject to verification and approval. Interest applies.</small>';
+ dialog.innerHTML='<button class="plan-x" aria-label="Close calculator">×</button><h2 id="plan-title">In-store iPhone Plan</h2>'+device(d)+'<div class="plan-amount">Pay today<strong class="plan-value" data-deposit></strong></div><span>Repayment duration</span><div class="plan-choices" data-months></div><span>Payment frequency</span><div class="plan-choices" data-frequency></div><div aria-live="polite"><strong class="plan-value" data-period></strong><small data-count></small></div><details><summary>See repayment breakdown</summary><div data-breakdown></div></details>'+requirements+'<a class="plan-primary" data-apply>Apply for this plan</a><small class="plan-note">Visit our Ikeja store for verification and pickup. Interest applies.</small>';
  document.body.append(dialog);
  function choices(key,values,format,select){const group=dialog.querySelector('[data-'+key+']');for(const value of values){const b=document.createElement('button');b.type='button';b.textContent=format(value);b.dataset.val=String(value);b.onclick=()=>{select(value);render();};group.append(b);}}
  choices('months',s.durations,n=>n+' month'+(n===1?'':'s'),n=>months=n);choices('frequency',s.frequencies,x=>x[0].toUpperCase()+x.slice(1),x=>frequency=x);
@@ -36,14 +36,43 @@ export function calculator(opener,s,d,months,frequency){
  render();dialog.querySelector('.plan-x').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}};
  dialog.onclose=()=>{document.documentElement.classList.remove('plan-lock');dialog.remove();opener?.focus();};dialog.showModal();document.documentElement.classList.add('plan-lock');
 }
+async function selectedPhone(root, variant, color, settings){
+ const provider = root.querySelector('[data-credit-direct]');
+ if(!provider || !eligible(variant,settings))return;
+ const {months,frequency}=terms(settings);
+ const {device:phone,quote:amounts}=await quote(variant.sku,months,frequency);
+ phone.color=color;
+ const percent=amounts.deposit_bps/100;
+ const section=document.createElement('section');
+ section.className='plan-ui plan-hub plan-selected';
+ section.innerHTML=`<h1>Pay Small Small</h1>
+ ${device(phone)}
+ <div class="plan-grid">
+  <article class="plan-card"><h2>Credit Direct online</h2>
+   <p>Apply online. Credit Direct sets your down payment and repayment terms.</p>
+   <div data-online></div>
+  </article>
+  <article class="plan-card"><h2>${percent}% upfront · In-store only</h2>
+   <p>Visit our Computer Village store in Ikeja for verification. After approval, pay <strong>${ngn(amounts.deposit)}</strong> at the store and collect your ${esc(phone.model)}.</p>
+   <button class="plan-primary" type="button" data-instore>See my in-store plan</button>
+  </article>
+ </div>`;
+ const online=section.querySelector('[data-online]');
+ online.append(provider,root.querySelector('[data-financing-message]'));
+ section.querySelector('[data-instore]').onclick=e=>calculator(e.currentTarget,settings,phone,months,frequency);
+ for(const el of root.children)el.hidden=true;
+ style();document.body.classList.add('plan-store-page');root.prepend(section);
+}
 export async function hub(data){
  const s=await config();if(!s.enabled)return;
  const root=document.getElementById('financing-selection')?.closest('main');if(!root)return;
- const selected=new URLSearchParams(location.search).has('sku')||new URLSearchParams(location.search).has('phone');
+ const query=new URLSearchParams(location.search);
+ const sku=query.get('sku')||query.get('phone');
+ if(sku){const variant=data.find(v=>v.sku===sku);if(variant)await selectedPhone(root,variant,query.get('color')||'',s);return;}
  const list=data.filter(v=>eligible(v,s));const first=list.find(v=>v.slug==='iphone-13')||list[0];
  style();document.body.classList.add('plan-store-page');const section=document.createElement('section');section.className='plan-ui plan-hub';const old=[...root.children];root.prepend(section);
- for(const el of old){if(selected&&(el.id==='financing-selection'||el.id==='financing-status'))continue;el.hidden=true;}
- const selectedSlot=selected?'<div data-provider></div>':'<a class="plan-primary" href="/search/">Explore phones</a>';
+ for(const el of old){el.hidden=true;}
+ const selectedSlot='<a class="plan-primary" href="/search/">Explore phones</a>';
  section.innerHTML='<h1>Your next phone. Your way.</h1><p>Choose a flexible payment option that works for you.</p><div class="plan-grid"><article class="plan-card">'+(first?.image?'<img alt="" src="'+esc(first.image)+'">':'')+'<h2>In-store iPhone Plan</h2><p>Pay '+s.deposit_bps/100+'% upfront on an eligible iPhone. Spread the balance over '+s.durations.map(n=>n+' month'+(n===1?'':'s')).join(', ').replace(/, ([^,]+)$/,' or $1')+'.</p><p>'+s.frequencies.map(esc).join(' or ')+' payments · Store pickup only</p><small class="plan-note">Subject to verification and approval.</small><a class="plan-primary" href="#plan-phones">Shop eligible iPhones</a></article><article class="plan-card"><div class="plan-brand">Credit Direct</div><h2>Pay Small Small</h2><p>Available for all phones. Credit Direct sets eligibility, down payment and flexible repayment terms.</p>'+selectedSlot+'</article></div><h2>How the in-store plan works</h2><ol class="plan-steps"><li><strong>Choose and apply</strong><p>Select your iPhone and repayment plan.</p></li><li><strong>Visit our store</strong><p>Bring your documents for verification and pay the deposit after approval.</p></li><li><strong>Collect and repay</strong><p>Collect your phone and follow your agreed dates.</p></li></ol><h2>What to bring</h2>'+requirements+'<p>Bring your approved initial payment.</p><h2>Frequently asked questions</h2>'+[
  ['Who can apply?','Customers choosing an eligible iPhone who can complete verification in Ikeja.'],
  ['Can I buy a Samsung or Google Pixel on instalments?','Yes. Choose Pay Small Small with Credit Direct. Its own terms apply.'],
@@ -52,7 +81,6 @@ export async function hub(data){
  ['How is interest calculated?','Interest is '+s.rate_bps/100+'% per month on the financed balance. The final payment absorbs rounding.'],
  ['Can my iPhone be delivered?','This in-store plan requires pickup in Ikeja.']
  ].map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'<h2 id="plan-phones">Eligible iPhones</h2><div data-phones class="plan-actions"></div>';
- if(selected){section.querySelector('[data-provider]').append(document.getElementById('financing-status'),document.getElementById('financing-selection'));}
  const seen=new Set();for(const v of list){if(seen.has(v.slug))continue;seen.add(v.slug);const a=document.createElement('a');a.className='plan-secondary';a.href='/'+encodeURIComponent(v.slug)+'/?'+new URLSearchParams({sku:v.sku});a.textContent=v.model;section.querySelector('[data-phones]').append(a);}
  if(!list.length)section.querySelector('[data-phones]').textContent='No eligible variants are currently available.';
 }
