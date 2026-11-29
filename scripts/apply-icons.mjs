@@ -1,7 +1,7 @@
 // Gives every page the full Mikee "MG" icon set (tabs, bookmarks, iOS and Android home screens).
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-const ICONS='<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><meta name="theme-color" content="#07130f">';
+const ICONS='<link rel="icon" href="/favicon.ico?v=3" sizes="48x48"><link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3"><link rel="manifest" href="/site.webmanifest?v=3"><meta name="theme-color" content="#07130f">';
 const SKIP=new Set(['node_modules','.git','.vercel','supabase','tests','docs']);
 async function* pages(dir){for(const e of await readdir(dir,{withFileTypes:true})){if(e.isDirectory()){if(!SKIP.has(e.name))yield* pages(join(dir,e.name));}else if(e.name.endsWith('.html'))yield join(dir,e.name);}}
 export function applyIcons(html){

@@ -141,14 +141,13 @@ test('interest reminder appears once after financing engagement and leads to the
  assert.equal(sessionStorage.getItem('mikee-interest-reminder-shown'),'1');
  next();document.getElementById('journey-back').click();assert.equal(dialog.open,false);assert.ok(window.dataLayer.some(e=>e.event==='interest_reminder_shown'));dom.window.close();
 });
-test('General chat and mobile Chat keep the message clean while tracking attribution',async()=>{
+test('General chat keeps the message clean and mobile nav ends with Swap while tracking attribution',async()=>{
  const dom=await setup('index.html','/?utm_source=tiktok&utm_medium=paid&utm_campaign=qa-campaign&ttclid=qa-test&fbclid=fb-test&gclid=g-test');
  dom.window.eval(await readFile('assets/sales.js','utf8'));
  const general=[...document.querySelectorAll('a[href*="wa.me/"]')].find(a=>a.textContent.trim()==='Chat on WhatsApp');
  assert.ok(general);general.addEventListener('click',event=>event.preventDefault(),{once:true});general.click();
  assert.equal(new URL(general.href).searchParams.get('text'),'Hello Mikee Gadget Plug, I need help choosing a device.');
- const mobile=document.querySelector('.mobile-bottom-nav a:last-child');assert.ok(mobile);mobile.addEventListener('click',event=>event.preventDefault(),{once:true});mobile.click();
- assert.doesNotMatch(new URL(mobile.href).searchParams.get('text'),attributionInMessage);
+ const mobile=document.querySelector('.mobile-bottom-nav a:last-child');assert.ok(mobile);assert.equal(mobile.getAttribute('href'),'/swap/');
  assert.equal(JSON.parse(sessionStorage.getItem('mikee-gadget-plug_ad_attribution')).ttclid,'qa-test');
  assert.ok(window.dataLayer.some(e=>e.event==='whatsapp_click'&&e.utm_campaign==='qa-campaign'&&e.fbclid==='fb-test'));
  assert.ok(window.ttq.some(e=>e[0]==='track'&&e[1]==='Contact'));dom.window.close();
