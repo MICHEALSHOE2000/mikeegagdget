@@ -48,12 +48,12 @@ async function selectedPhone(root, variant, color, settings){
  section.innerHTML=`<h1>Pay Small Small</h1>
  ${device(phone)}
  <div class="plan-grid">
-  <article class="plan-card"><h2>Credit Direct online</h2>
-   <p>Apply online. Credit Direct sets your down payment and repayment terms.</p>
-   <div data-online></div>
+  <article class="plan-card"><h2>Credit Direct · All phones</h2>
+   <p>Check your credit limit on Credit Direct’s website, then return here to continue with this phone.</p>
+   <p><a class="plan-primary" href="https://www.creditdirect.ng/know-your-limit" target="_blank" rel="noopener noreferrer">Check my Credit Direct limit ↗</a></p><div data-online></div>
   </article>
-  <article class="plan-card"><h2>${percent}% upfront · In-store iPhone Plan</h2>
-   <p>Start your application online with your 11-digit NIN. You’ll also need a bank statement covering the last three months.</p>
+  <article class="plan-card"><h2>EasyBuy · ${percent}% down payment</h2>
+   <p>No credit limit check is required. Start online with your 11-digit NIN. You’ll also need a bank statement covering the last three months.</p>
    <p>You must visit our Computer Village store in Ikeja for final verification. Once approved, pay <strong>${ngn(amounts.deposit)}</strong> at the store and collect your ${esc(phone.model)}.</p>
    <button class="plan-primary" type="button" data-instore>View plan &amp; apply online</button>
   </article>
@@ -73,8 +73,17 @@ export async function hub(data){
  const list=data.filter(v=>eligible(v,s));const first=list.find(v=>v.slug==='iphone-13')||list[0];
  style();document.body.classList.add('plan-store-page');const section=document.createElement('section');section.className='plan-ui plan-hub';const old=[...root.children];root.prepend(section);
  for(const el of old){el.hidden=true;}
- const selectedSlot='<a class="plan-primary" href="/search/">Explore phones</a>';
- section.innerHTML='<h1>Your next phone. Your way.</h1><p>Choose a flexible payment option that works for you.</p><div class="plan-grid"><article class="plan-card">'+(first?.image?'<img alt="" src="'+esc(first.image)+'">':'')+'<h2>In-store iPhone Plan</h2><p>Pay '+s.deposit_bps/100+'% upfront on an eligible iPhone. Spread the balance over '+s.durations.map(n=>n+' month'+(n===1?'':'s')).join(', ').replace(/, ([^,]+)$/,' or $1')+'.</p><p>'+s.frequencies.map(esc).join(' or ')+' payments. Apply online, then visit our Ikeja store for final verification and pickup.</p><small class="plan-note">Subject to verification and approval.</small><a class="plan-primary" href="#plan-phones">Shop eligible iPhones</a></article><article class="plan-card"><div class="plan-brand">Credit Direct</div><h2>Pay Small Small</h2><p>Available for all phones. Credit Direct sets eligibility, down payment and flexible repayment terms.</p>'+selectedSlot+'</article></div><h2>How the in-store plan works</h2><ol class="plan-steps"><li><strong>Choose and apply</strong><p>Choose your iPhone and start your application online.</p></li><li><strong>Visit our store</strong><p>Bring your documents for verification and pay the deposit after approval.</p></li><li><strong>Collect and repay</strong><p>Collect your phone and follow your agreed dates.</p></li></ol><h2>What to bring</h2>'+requirements+'<p>Bring your approved initial payment.</p><h2>Frequently asked questions</h2>'+[
+ if(query.get('plan')==='easybuy'){
+  section.innerHTML='<h1>EasyBuy for iPhones</h1><p><strong>'+s.deposit_bps/100+'% down payment. No credit limit check.</strong></p><p>Start online. Bring your 11-digit NIN and a bank statement covering the last three months to our Computer Village store in Ikeja for final verification. Pay the deposit after approval and collect your iPhone in store.</p><label>Choose your iPhone<select data-model></select></label><label>Choose your variant<select data-variant></select></label><p data-feedback role="status"></p><button type="button" class="plan-primary">See my EasyBuy payments</button>';
+  const models=section.querySelector('[data-model]'),variants=section.querySelector('[data-variant]'),button=section.querySelector('button'),feedback=section.querySelector('[data-feedback]');
+  for(const [slug,name] of new Map(list.map(v=>[v.slug,v.model])))models.add(new Option(name,slug));
+  const refresh=()=>{variants.replaceChildren();for(const v of list.filter(v=>v.slug===models.value))variants.add(new Option([v.storage,v.condition].filter(Boolean).join(' · ')+' — '+ngn(v.price*100),v.sku));button.disabled=!variants.value;};
+  models.onchange=refresh;refresh();if(!list.length)feedback.textContent='No eligible iPhones are currently available.';
+  button.onclick=async()=>{const sku=variants.value,t=terms(s);button.disabled=true;try{const result=await quote(sku,t.months,t.frequency);if(sku===variants.value)calculator(button,s,result.device,t.months,t.frequency);}catch{feedback.textContent='The price could not be confirmed. Please try again.';}finally{button.disabled=!variants.value;}};
+  return;
+ }
+ const selectedSlot='<a class="plan-primary" target="_blank" rel="noopener noreferrer" href="https://www.creditdirect.ng/know-your-limit">Check my Credit Direct limit ↗</a><a class="plan-secondary" href="/?method=easy#products">Choose a phone for Credit Direct</a>';
+ section.innerHTML='<h1>Your next phone. Your way.</h1><p>Choose a flexible payment option that works for you.</p><div class="plan-grid"><article class="plan-card">'+(first?.image?'<img alt="" src="'+esc(first.image)+'">':'')+'<h2>EasyBuy for iPhones</h2><p>No credit limit check. Pay '+s.deposit_bps/100+'% upfront on an eligible iPhone. Spread the balance over '+s.durations.map(n=>n+' month'+(n===1?'':'s')).join(', ').replace(/, ([^,]+)$/,' or $1')+'.</p><p>'+s.frequencies.map(esc).join(' or ')+' payments. Apply online, then visit our Ikeja store for final verification and pickup.</p><small class="plan-note">Subject to verification and approval.</small><a class="plan-primary" href="/financing/?plan=easybuy">Choose an iPhone for EasyBuy</a></article><article class="plan-card"><div class="plan-brand">Credit Direct</div><h2>Pay Small Small</h2><p>Available for all phones. Check your credit limit on Credit Direct’s website before checkout.</p>'+selectedSlot+'</article></div><h2>How the in-store plan works</h2><ol class="plan-steps"><li><strong>Choose and apply</strong><p>Choose your iPhone and start your application online.</p></li><li><strong>Visit our store</strong><p>Bring your documents for verification and pay the deposit after approval.</p></li><li><strong>Collect and repay</strong><p>Collect your phone and follow your agreed dates.</p></li></ol><h2>What to bring</h2>'+requirements+'<p>Bring your approved initial payment.</p><h2>Frequently asked questions</h2>'+[
  ['Who can apply?','Customers choosing an eligible iPhone who can complete verification in Ikeja.'],
  ['Can I buy a Samsung or Google Pixel on instalments?','Yes. Choose Pay Small Small with Credit Direct. Its own terms apply.'],
  ['Can I collect immediately?','Collection follows verification, approval and deposit confirmation.'],

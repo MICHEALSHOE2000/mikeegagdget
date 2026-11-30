@@ -67,12 +67,12 @@ export async function respond(row,text,ctx,deps={}){
  const state={...initialState(),...(row.state||{})};
  if(row.ai_paused)return {state,provider:'paused',reply:{text:row.state?.pausedNoticeSent?'':'Thanks — a member of our team is handling this chat and will reply here shortly.',cards:[],suggestions:[],handoff:false,paused:true},escalation:null,aiCalls:0};
  // All store-plan quotes are deterministic and use the same server calculator as the product page.
- const finance=/instal|install|credit direct|small small|pay half|50\s*%|finance|financing|in.store plan|repay|deposit|down payment|weekly|monthly/i.test(text);
+ const finance=/instal|install|credit direct|credit limit|easy ?buy|small small|pay half|50\s*%|finance|financing|in.store plan|repay|deposit|down payment|weekly|monthly/i.test(text);
  const quoteIntent=finance||/how much|price/i.test(text);
  if(quoteIntent){
   const result={...simulate(state,text,ctx),provider:'simulation',aiCalls:0};
   if(!result.reply.handoff){
-   if(finance)result.reply.text='Pay Small Small is available through Credit Direct, subject to its eligibility and repayment terms.';
+   if(finance)result.reply.text='Credit Direct offers instalments on all phones. Check your credit limit at https://www.creditdirect.ng/know-your-limit before continuing to Credit Direct checkout.';
    try{
     const {planSettings,quoteFor}=await import('./_iphone-plan.mjs');const settings=await planSettings();
     const product=ctx.catalogue.find(p=>p.slug===result.state.product);
@@ -82,7 +82,7 @@ export async function respond(row,text,ctx,deps={}){
       const requested=text.match(/([1-3])\s*months?/i);const months=requested?Number(requested[1]):Math.max(...settings.durations);
       const freq=/monthly/i.test(text)?'monthly':/weekly/i.test(text)?'weekly':settings.frequencies[0];
       const {device,quote}=await quoteFor(v.sku,settings,months,freq);const {ngn}=await import('../commerce/iphone-plan.mjs');
-      result.reply.text+='\n\n'+device.model+' '+(device.capacity||device.storage)+' is '+ngn(quote.price)+' outright. You can also use Credit Direct or apply for the In-store iPhone Plan: '+ngn(quote.deposit)+' upfront, '+quote.count+' '+freq+' payments (regular '+ngn(quote.regular)+', final '+ngn(quote.last)+'). Flat interest '+quote.rate_bps/100+'% per month for '+months+' month(s). Pickup in Ikeja after approval. Please use the application form for documents.';
+      result.reply.text+='\n\n'+device.model+' '+(device.capacity||device.storage)+' is '+ngn(quote.price)+' outright. You can also use Credit Direct or apply for EasyBuy (In-store iPhone Plan), with no credit limit check: '+ngn(quote.deposit)+' upfront, '+quote.count+' '+freq+' payments (regular '+ngn(quote.regular)+', final '+ngn(quote.last)+'). Flat interest '+quote.rate_bps/100+'% per month for '+months+' month(s). Start online, then visit our Ikeja store with your NIN and your last three months of bank statements for final verification.';
      }
     }
    }catch{/* Only quote approved, available terms. */}
