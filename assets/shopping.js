@@ -205,10 +205,10 @@ activateImages();
 
 // Pay Small Small: Credit Direct only. The instalment button is enabled once the server confirms Credit Direct is configured.
 if($('financing-selection')){const sku=query.get('sku')||query.get('phone'),v=find(sku),color=query.get('color')||'';const ready=purchasableVariant(v);
- $('financing-status').textContent='Credit Direct is available for all phones and requires a credit limit check.';
+ $('financing-status').textContent='Credit Direct is available for all phones.';
  const waLink=`<a href="${escape(whatsappOrderHref(v?.model||'device',[v?.storage,color].filter(Boolean).join(' · ')+' with Pay Small Small'))}" target="_blank" rel="noopener">Tap here to order on WhatsApp.</a>`;
  if(!v){$('financing-selection').innerHTML=`<p data-financing-message role="alert">Choose a device first: open it in the shop and tap “Pay Small Small”. ${waLink}</p>`;if(sku)logIssue('financing_unknown_sku',{sku});}
- else $('financing-selection').innerHTML=`<h2>${escape(v.model)}</h2><p>${escape(v.storage)} · ${escape(v.condition)}${color?' · '+escape(color):''}</p><p>${ready?money(v.price):'Price coming soon'}</p><p>Check your credit limit first, then return here to continue with this phone.</p><p><a class="btn btn-primary" href="https://www.creditdirect.ng/know-your-limit" target="_blank" rel="noopener noreferrer">Check my Credit Direct limit ↗</a></p><p class="checkout-actions"><button type="button" class="btn" data-credit-direct>Continue to Credit Direct</button> <a href="/${escape(v.slug)}/?storage=${encodeURIComponent(v.storage)}">View device</a></p><p data-financing-message role="alert"></p>`;
+ else $('financing-selection').innerHTML=`<h2>${escape(v.model)}</h2><p>${escape(v.storage)} · ${escape(v.condition)}${color?' · '+escape(color):''}</p><p>${ready?money(v.price):'Price coming soon'}</p><p class="checkout-actions"><button type="button" class="btn" data-credit-direct>Continue to Credit Direct</button> <a href="/${escape(v.slug)}/?storage=${encodeURIComponent(v.storage)}">View device</a></p><p data-financing-message role="alert"></p>`;
  const say=html=>{const el=document.querySelector('[data-financing-message]');if(el)el.innerHTML=html;};
  const busy=(b,on)=>{if(!b)return;b.classList.toggle('is-loading',on);b.setAttribute('aria-busy',String(on));b.disabled=on;};
  const settings=fetch('/api/shop/settings').then(r=>r.ok?r.json():null).catch(()=>null);

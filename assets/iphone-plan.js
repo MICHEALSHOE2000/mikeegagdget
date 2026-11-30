@@ -19,7 +19,7 @@ export async function teaser(panel,product,v,color){
  const sku=product.slug+'|'+v.storage,{months,frequency}=terms(s);
  const data=await quote(sku,months,frequency);if(generation!==lastRender||data.device.price!==v.price)return;
  style();document.body.classList.add('plan-store-page');const button=document.createElement('button');button.type='button';button.className='plan-teaser';
- button.innerHTML='Or pay '+ngn(data.quote.deposit)+' at the store + from '+ngn(data.quote.regular)+'/'+(frequency==='weekly'?'week':'month')+'<small>'+s.deposit_bps/100+'% upfront · Apply online, finish in Ikeja ›</small>';
+ button.innerHTML='Pay Small Small from '+ngn(data.quote.deposit)+' down'+'<small>'+s.deposit_bps/100+'% upfront · Apply online, finish in Ikeja ›</small>';
  panel.querySelector('.price-display')?.after(button);
  button.onclick=()=>calculator(button,s,{...data.device,color},months,frequency);
  }catch{/* The existing purchase controls remain available when quotes are offline. */}
@@ -49,11 +49,10 @@ async function selectedPhone(root, variant, color, settings){
  ${device(phone)}
  <div class="plan-grid">
   <article class="plan-card"><h2>Credit Direct · All phones</h2>
-   <p>Check your credit limit on Credit Direct’s website, then return here to continue with this phone.</p>
-   <p><a class="plan-primary" href="https://www.creditdirect.ng/know-your-limit" target="_blank" rel="noopener noreferrer">Check my Credit Direct limit ↗</a></p><div data-online></div>
+   <p>Continue with this phone to Credit Direct checkout.</p><div data-online></div>
   </article>
   <article class="plan-card"><h2>EasyBuy · ${percent}% down payment</h2>
-   <p>No credit limit check is required. Start online with your 11-digit NIN. You’ll also need a bank statement covering the last three months.</p>
+   <p>Start online. Bring your NIN and your last three months of bank statements to the store.</p>
    <p>You must visit our Computer Village store in Ikeja for final verification. Once approved, pay <strong>${ngn(amounts.deposit)}</strong> at the store and collect your ${esc(phone.model)}.</p>
    <button class="plan-primary" type="button" data-instore>View plan &amp; apply online</button>
   </article>
@@ -74,7 +73,7 @@ export async function hub(data){
  style();document.body.classList.add('plan-store-page');const section=document.createElement('section');section.className='plan-ui plan-hub';const old=[...root.children];root.prepend(section);
  for(const el of old){el.hidden=true;}
  if(query.get('plan')==='easybuy'){
-  section.innerHTML='<h1>EasyBuy for iPhones</h1><p><strong>'+s.deposit_bps/100+'% down payment. No credit limit check.</strong></p><p>Start online. Bring your 11-digit NIN and a bank statement covering the last three months to our Computer Village store in Ikeja for final verification. Pay the deposit after approval and collect your iPhone in store.</p><label>Choose your iPhone<select data-model></select></label><label>Choose your variant<select data-variant></select></label><p data-feedback role="status"></p><button type="button" class="plan-primary">See my EasyBuy payments</button>';
+  section.innerHTML='<h1>EasyBuy for iPhones</h1><p><strong>'+s.deposit_bps/100+'% down payment.</strong></p><p>Start online. Bring your 11-digit NIN and a bank statement covering the last three months to our Computer Village store in Ikeja for final verification. Pay the deposit after approval and collect your iPhone in store.</p><label>Choose your iPhone<select data-model></select></label><label>Choose your variant<select data-variant></select></label><p data-feedback role="status"></p><button type="button" class="plan-primary">See my EasyBuy payments</button>';
   const models=section.querySelector('[data-model]'),variants=section.querySelector('[data-variant]'),button=section.querySelector('button'),feedback=section.querySelector('[data-feedback]');
   for(const [slug,name] of new Map(list.map(v=>[v.slug,v.model])))models.add(new Option(name,slug));
   const refresh=()=>{variants.replaceChildren();for(const v of list.filter(v=>v.slug===models.value))variants.add(new Option([v.storage,v.condition].filter(Boolean).join(' · ')+' — '+ngn(v.price*100),v.sku));button.disabled=!variants.value;};
@@ -82,8 +81,8 @@ export async function hub(data){
   button.onclick=async()=>{const sku=variants.value,t=terms(s);button.disabled=true;try{const result=await quote(sku,t.months,t.frequency);if(sku===variants.value)calculator(button,s,result.device,t.months,t.frequency);}catch{feedback.textContent='The price could not be confirmed. Please try again.';}finally{button.disabled=!variants.value;}};
   return;
  }
- const selectedSlot='<a class="plan-primary" target="_blank" rel="noopener noreferrer" href="https://www.creditdirect.ng/know-your-limit">Check my Credit Direct limit ↗</a><a class="plan-secondary" href="/?method=easy#products">Choose a phone for Credit Direct</a>';
- section.innerHTML='<h1>Your next phone. Your way.</h1><p>Choose a flexible payment option that works for you.</p><div class="plan-grid"><article class="plan-card">'+(first?.image?'<img alt="" src="'+esc(first.image)+'">':'')+'<h2>EasyBuy for iPhones</h2><p>No credit limit check. Pay '+s.deposit_bps/100+'% upfront on an eligible iPhone. Spread the balance over '+s.durations.map(n=>n+' month'+(n===1?'':'s')).join(', ').replace(/, ([^,]+)$/,' or $1')+'.</p><p>'+s.frequencies.map(esc).join(' or ')+' payments. Apply online, then visit our Ikeja store for final verification and pickup.</p><small class="plan-note">Subject to verification and approval.</small><a class="plan-primary" href="/financing/?plan=easybuy">Choose an iPhone for EasyBuy</a></article><article class="plan-card"><div class="plan-brand">Credit Direct</div><h2>Pay Small Small</h2><p>Available for all phones. Check your credit limit on Credit Direct’s website before checkout.</p>'+selectedSlot+'</article></div><h2>How the in-store plan works</h2><ol class="plan-steps"><li><strong>Choose and apply</strong><p>Choose your iPhone and start your application online.</p></li><li><strong>Visit our store</strong><p>Bring your documents for verification and pay the deposit after approval.</p></li><li><strong>Collect and repay</strong><p>Collect your phone and follow your agreed dates.</p></li></ol><h2>What to bring</h2>'+requirements+'<p>Bring your approved initial payment.</p><h2>Frequently asked questions</h2>'+[
+ const selectedSlot='<a class="plan-secondary" href="/?method=easy#products">Choose a phone for Credit Direct</a>';
+ section.innerHTML='<h1>Your next phone. Your way.</h1><p>Choose a flexible payment option that works for you.</p><div class="plan-grid"><article class="plan-card">'+(first?.image?'<img alt="" src="'+esc(first.image)+'">':'')+'<h2>EasyBuy for iPhones</h2><p>Pay '+s.deposit_bps/100+'% upfront on an eligible iPhone. Spread the balance over '+s.durations.map(n=>n+' month'+(n===1?'':'s')).join(', ').replace(/, ([^,]+)$/,' or $1')+'.</p><p>'+s.frequencies.map(esc).join(' or ')+' payments. Apply online, then visit our Ikeja store for final verification and pickup.</p><small class="plan-note">Subject to verification and approval.</small><a class="plan-primary" href="/financing/?plan=easybuy">Choose an iPhone for EasyBuy</a></article><article class="plan-card"><div class="plan-brand">Credit Direct</div><h2>Pay Small Small</h2><p>Available for all phones. Continue online through Credit Direct.</p>'+selectedSlot+'</article></div><h2>How the in-store plan works</h2><ol class="plan-steps"><li><strong>Choose and apply</strong><p>Choose your iPhone and start your application online.</p></li><li><strong>Visit our store</strong><p>Bring your documents for verification and pay the deposit after approval.</p></li><li><strong>Collect and repay</strong><p>Collect your phone and follow your agreed dates.</p></li></ol><h2>What to bring</h2>'+requirements+'<p>Bring your approved initial payment.</p><h2>Frequently asked questions</h2>'+[
  ['Who can apply?','Customers choosing an eligible iPhone who can complete verification in Ikeja.'],
  ['Can I buy a Samsung or Google Pixel on instalments?','Yes. Choose Pay Small Small with Credit Direct. Its own terms apply.'],
  ['Can I collect immediately?','Collection follows verification, approval and deposit confirmation.'],

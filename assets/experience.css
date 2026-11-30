@@ -186,3 +186,5 @@ main>.store-section,body>.store-section{padding-block:52px}
 #products select{min-height:44px;padding:0 36px 0 14px;border:1px solid var(--mg-line);border-radius:999px;background:#fff;font:inherit;font-weight:600}
 @media (max-width:760px){main>.store-section,body>.store-section{padding-block:34px}.store-phone .store-card-copy{padding:12px 12px 14px}.store-phone .store-price{font-size:17px}.store-phone .store-view,.store-phone .card-shortcuts a{font-size:13px;padding:0 10px}}
 @media (prefers-reduced-motion:reduce){.store-phone,.store-phone:hover,#categoryRail .category-tile:hover{transition:none;transform:none}}
+
+.easybuy-deposit{display:block;font-size:.78rem;line-height:1.35;color:#42554b;margin-top:.2rem}

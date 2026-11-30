@@ -1,4 +1,4 @@
-import {createCipheriv,createDecipheriv,createHash,createHmac,randomBytes,randomUUID} from 'node:crypto';
+import {createDecipheriv,createHash,createHmac,randomUUID} from 'node:crypto';
 import {db,env,reply,sameOrigin} from './_shop.mjs';
 import {requireAdmin} from './admin/_auth.mjs';
 import {pricedVariant} from '../commerce/deals.mjs';
@@ -35,11 +35,6 @@ export async function quoteFor(sku,s,months,frequency){
 }
 function bad(message,status=400){throw Object.assign(Error(message),{safe:true,status});}
 function key(){const k=Buffer.from(env('IPHONE_PLAN_NIN_KEY_V1'),'base64');if(k.length!==32)throw Error('Invalid configuration');return k;}
-function crypt(id,nin){
- const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',key(),iv);c.setAAD(Buffer.from(id));
- const data=Buffer.concat([c.update(nin,'utf8'),c.final()]);
- return ['v1',iv.toString('base64'),c.getAuthTag().toString('base64'),data.toString('base64')].join('.');
-}
 function decrypt(id,encrypted){
  const [version,iv,tag,data]=encrypted.split('.');if(version!=='v1')throw Error('Unknown version');
  const c=createDecipheriv('aes-256-gcm',key(),Buffer.from(iv,'base64'));c.setAAD(Buffer.from(id));c.setAuthTag(Buffer.from(tag,'base64'));return Buffer.concat([c.update(Buffer.from(data,'base64')),c.final()]).toString();
@@ -79,15 +74,16 @@ async function submit(req,s){
  if(preview())bad('Preview uses sample applications only.',403);
  await limit(req,'apply',8,3600);
  if(!uuid(b.id)||!uuid(b.secret)||b.website||b.consent!==true||b.version!==termsVersion||b.fulfillment!=='pickup'||!['bring','upload'].includes(b.documentMode))bad('Review the application and consent to continue.');
- const fingerprint=createHmac('sha256',key()).update(JSON.stringify([b.secret,b.sku,b.months,b.frequency,b.visit,b.name,b.phone,b.email,b.nin,b.documentMode,b.color,b.review,b.pdf?hash(b.pdf):null])).digest('hex');
+ if('nin' in b)bad('Present your NIN in store only.');
+ const fingerprint=createHmac('sha256',key()).update(JSON.stringify([b.secret,b.sku,b.months,b.frequency,b.visit,b.name,b.phone,b.email,b.documentMode,b.color,b.review,b.pdf?hash(b.pdf):null])).digest('hex');
  const existing=(await db(table+'applications?id=eq.'+b.id+'&select=reference,device,quote,visit,status,retry_hash'))[0];
  if(existing){if(existing.retry_hash!==fingerprint)bad('This request has already been used.',409);return confirmation(existing);}
- if(!validDate(b.visit)||b.visit<today()||!/^\d{11}$/.test(b.nin)||typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100|| (b.email&&(!/^\S+@\S+\.\S+$/.test(b.email)||b.email.length>254)))bad('Check your contact details, visit date and 11-digit NIN.');
+ if(!validDate(b.visit)||b.visit<today()||typeof b.name!=='string'||b.name.trim().length<2||b.name.length>100|| (b.email&&(!/^\S+@\S+\.\S+$/.test(b.email)||b.email.length>254)))bad('Check your contact details and visit date.');
  let phone;try{phone=phoneNumber(b.phone);}catch{bad('Check your WhatsApp number.');}
  let q;try{q=await quoteFor(b.sku,s,b.months,b.frequency);assertSameQuote(b.review,q.quote);if(b.revision!==s.revision)throw Error();}catch{bad('This quote has changed. Return to your plan and review the current terms.',409);}
  const colors=q.source.product_data?.colors;
  const color=String(b.color||'').trim();if(color.length>80||(color&&Array.isArray(colors)&&colors.length&&!colors.includes(color)))bad('Select an available colour.');
- const id=b.id, cipher=crypt(id,b.nin);
+ const id=b.id;
  let object=null;
  if(b.documentMode==='upload'){
   if(process.env.IPHONE_PLAN_STATEMENTS_READY!=='true')bad('PDF upload is pending. Please bring your statement to the store.',503);
@@ -96,8 +92,8 @@ async function submit(req,s){
   if(!uploaded.ok)bad('Statement upload failed. Try again or bring it to the store.',503);
  }
  // A network failure after the transaction may mean it committed. Never delete an object on an ambiguous result.
- const device={...q.device,color},p={id,retry_hash:fingerprint,revision:s.revision,source:q.source,device,quote:q.quote,proposed:schedule(q.quote,b.visit),visit:b.visit,consent_version:termsVersion,identity:{name:b.name.trim(),phone,email:b.email||null,cipher,last4:b.nin.slice(-4),statement_key:object}};
- try{const reference=await rpc('submit',{p});return confirmation({reference,device,quote:q.quote,visit:b.visit,status:'New'});}
+ const device={...q.device,color},p={id,retry_hash:fingerprint,revision:s.revision,source:q.source,device,quote:q.quote,proposed:schedule(q.quote,b.visit),visit:b.visit,consent_version:termsVersion,identity:{name:b.name.trim(),phone,email:b.email||null,statement_key:object}};
+ try{const reference=await rpc('submit_in_store',{p});return confirmation({reference,device,quote:q.quote,visit:b.visit,status:'New'});}
  catch{bad('Your submission could not be confirmed. Retry with the same details or review your quote.',409);}
 }
 export async function planPublic(req,res){
@@ -121,7 +117,7 @@ async function loadAccount(id){
   db(table+'identity?id=eq.'+id+'&select='+idFields),
   db(table+'schedule?id=eq.'+id+'&order=seq'),db(table+'payments?id=eq.'+id+'&order=created_at')]);
  if(!applications[0])bad('Application unavailable.',404);
- const identity=ident[0];const items=scheduleRows.map(r=>({...r,received:payments.filter(p=>p.seq===r.seq).reduce((a,p)=>a+p.received,0)}));
+ const identity=ident[0]||(await db(table+'visit_contact?id=eq.'+id+'&select=full_name,phone,email,statement_key'))[0];const items=scheduleRows.map(r=>({...r,received:payments.filter(p=>p.seq===r.seq).reduce((a,p)=>a+p.received,0)}));
  const {statement_key,...contact}=identity;
  return {...applications[0],...contact,hasStatement:!!statement_key,schedule:items,payments};
 }
@@ -133,8 +129,8 @@ export async function planAdmin(req,res){
   if(req.method==='GET'&&action==='settings')return reply(res,200,publicSettings(await latest()));
   if(req.method==='GET'&&action==='list'){
    const list=[];for(let skip=0;;skip+=250){
-    const batch=await db(table+'applications?select=id,reference,device,quote,visit,status,deposit_received,shop_iphone_plan_identity(full_name,phone),shop_iphone_plan_schedule(seq,due,expected),shop_iphone_plan_payments(seq,received)&order=consent_at.desc,id&limit=250&offset='+skip);
-    for(const a of batch){const c=a.shop_iphone_plan_identity,items=a.shop_iphone_plan_schedule.map(r=>({...r,received:a.shop_iphone_plan_payments.filter(p=>p.seq===r.seq).reduce((sum,p)=>sum+p.received,0)}));list.push({id:a.id,reference:a.reference,device:a.device,quote:a.quote,status:a.status,...(Array.isArray(c)?c[0]:c),schedule:items});}
+    const batch=await db(table+'applications?select=id,reference,device,quote,visit,status,deposit_received,shop_iphone_plan_identity(full_name,phone),shop_iphone_plan_visit_contact(full_name,phone),shop_iphone_plan_schedule(seq,due,expected),shop_iphone_plan_payments(seq,received)&order=consent_at.desc,id&limit=250&offset='+skip);
+    for(const a of batch){const c=[a.shop_iphone_plan_identity,a.shop_iphone_plan_visit_contact].flat().find(Boolean),items=a.shop_iphone_plan_schedule.map(r=>({...r,received:a.shop_iphone_plan_payments.filter(p=>p.seq===r.seq).reduce((sum,p)=>sum+p.received,0)}));list.push({id:a.id,reference:a.reference,device:a.device,quote:a.quote,status:a.status,...(Array.isArray(c)?c[0]:c),schedule:items});}
     if(batch.length<250)break;
    }return reply(res,200,list);
   }
@@ -165,7 +161,7 @@ export async function planAdmin(req,res){
   await rpc('action',{p});
   if(action==='reveal'){const row=(await db(table+'identity?id=eq.'+b.id+'&select=nin_cipher'))[0];return reply(res,200,{nin:decrypt(b.id,row.nin_cipher)});}
   if(action==='statement'){
-   const row=(await db(table+'identity?id=eq.'+b.id+'&select=statement_key'))[0];if(!row.statement_key)bad('No statement uploaded.');
+   const row=(await db(table+'identity?id=eq.'+b.id+'&select=statement_key'))[0]||(await db(table+'visit_contact?id=eq.'+b.id+'&select=statement_key'))[0];if(!row?.statement_key)bad('No statement uploaded.');
    const r=await storage('object/sign/'+bucket+'/'+row.statement_key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({expiresIn:60})});
    if(!r.ok)throw Error();const {signedURL}=await r.json();return reply(res,200,{url:env('SUPABASE_URL')+'/storage/v1'+signedURL});
   }

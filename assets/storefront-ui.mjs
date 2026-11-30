@@ -1,3 +1,4 @@
+import {eligible,ngn} from '../commerce/iphone-plan.mjs';
 import {eligibleDeals} from '../commerce/deals.mjs';
 export {eligibleDeals};
 export const escape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -30,3 +31,13 @@ export const dealCard = phone => `<article class="deal-card" data-deal data-id="
 // Hot Deals card. Shared by the server (edge rendering of the homepage) and the browser so both produce identical markup.
 export function featuredCard(v){const q=new URLSearchParams({storage:v.storage,sku:v.sku});const href='/'+encodeURIComponent(v.slug)+'/?'+q;return `<article class="store-phone" data-model="${escape(v.slug)}" data-deal-sku="${escape(v.sku)}"><a class="store-photo" href="${escape(href)}">${media(v.image,v.model)}</a><div class="store-card-copy"><p class="store-condition">${escape(v.condition)} · <strong class="deal-badge">${DEAL_BADGE}</strong></p><h3><a href="${escape(href)}">${escape(v.model)}</a></h3><p class="store-storage">${escape(optionLabel(v.capacity||v.storage))}</p><del><span class="sr-only">Original price </span>${money(v.originalPrice)}</del><strong class="store-price">${money(v.price)}</strong><a class="store-view" href="${escape(href)}">Buy Now <span aria-hidden="true">→</span></a></div></article>`;}
 export const hotDealsHtml = rows => eligibleDeals(rows).map(featuredCard).join('');
+
+export function showDeposit(card,variants,settings){
+ if(!settings?.enabled)return;
+ const prices=variants.filter(v=>eligible(v,settings)).map(v=>v.price);
+ if(!prices.length)return;
+ const note=document.createElement('small');
+ note.className='easybuy-deposit';
+ note.textContent='Pay Small Small from '+ngn(Math.round(Math.min(...prices)*100*settings.deposit_bps/10000))+' down';
+ card.querySelector('.store-price')?.after(note);
+}
