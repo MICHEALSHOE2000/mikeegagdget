@@ -6,12 +6,12 @@ import {join} from 'node:path';
 const SKIP=new Set(['node_modules','.git','.vercel','supabase','tests','docs','templates','landing-pages','scripts','commerce','api','assets','images']);
 async function* pages(dir='.'){for(const e of await readdir(dir,{withFileTypes:true})){if(e.isDirectory()){if(!SKIP.has(e.name)&&!e.name.startsWith('.'))yield* pages(join(dir,e.name));}else if(e.name==='index.html')yield join(dir,e.name);}}
 
-test('GA4 and Clarity load on every public page and never on admin pages', async () => {
+test('GA4 and Clarity exclude admin and the identity application', async () => {
  let n=0;
  for await(const file of pages()){
-  const html=await readFile(file,'utf8'),admin=/^admin(\/|$)/.test(file.replace(/\\/g,'/'));
-  assert.equal(html.includes('/assets/site-analytics.js'),!admin,file);
-  if(!admin){assert.ok(html.indexOf('/assets/site-analytics.js')<html.indexOf('</head>'),`${file}: loads in the head`);n++;}
+  const html=await readFile(file,'utf8'),privatePage=file==='financing/apply/index.html'||/^admin(\/|$)/.test(file.replace(/\\/g,'/'));
+  assert.equal(html.includes('/assets/site-analytics.js'),!privatePage,file);
+  if(!privatePage){assert.ok(html.indexOf('/assets/site-analytics.js')<html.indexOf('</head>'),`${file}: loads in the head`);n++;}
  }
  assert.ok(n>250);
 });

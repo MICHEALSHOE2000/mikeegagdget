@@ -169,7 +169,7 @@ export const KNOWLEDGE=[
  {key:'payment',title:'Payment methods',status:'verified',source:'Checkout',content:'At checkout you can pay by card (Paystack), by bank transfer (your order is confirmed once we see the money), with Pay Small Small through Credit Direct, or reserve and pay at the store when you pick up. There is no pay-on-delivery option in the checkout.'},
  {key:'paystack',title:'Paystack',status:'verified',source:'Checkout',content:'Card payments are processed securely by Paystack at checkout. We never ask for your card details in chat.'},
  {key:'bank_transfer',title:'Bank transfer',status:'verified',source:'Checkout',content:'Choose bank transfer at checkout. Your order is confirmed once our team sees the money in our account. Only pay into the account shown at checkout.'},
- {key:'credit_direct',title:'Pay Small Small (Easy Buy)',status:'verified',source:'Owner, 21 Nov 2026; checkout',content:'Two ways to pay small small: 1) Online with Credit Direct — check how much you qualify for at https://www.creditdirect.ng/know-your-limit, then choose Pay Small Small at checkout. Credit Direct decides approval and repayments. 2) In our shop — for iPhones, pay a 50% down payment when you visit, and our team explains the balance.'},
+ {key:'credit_direct',title:'Pay Small Small (Easy Buy)',status:'verified',source:'Owner, 21 Nov 2026; checkout',content:'For Pay Small Small with Credit Direct, check how much you qualify for at https://www.creditdirect.ng/know-your-limit, then choose Pay Small Small at checkout. Credit Direct decides approval and repayments.'},
  {key:'credit_direct_criteria',title:'Credit Direct approval criteria',status:'needs_confirmation',source:'',content:''},
  {key:'swap',title:'Swap and upgrade',status:'verified',source:'Swap page',content:'You can swap your current iPhone towards an upgrade. Mikee AI gives an estimate from our swap price list (the same one used on /swap/); the final value is confirmed when we inspect the phone in store. Samsung and Google Pixel swaps are quoted by the team.'},
  {key:'swap_values',title:'Swap valuation rules',status:'verified',source:'Swap page (commerce/pricing.mjs)',content:'iPhone swap values come from the swap price list. Deductions: screen changed or cracked 10%, battery changed 5%, back glass changed or cracked 5%. Face ID problems need a technician to assess. Final value is subject to physical inspection.'},
@@ -348,7 +348,7 @@ export function simulate(state,message,ctx){
   handoff=true;s.wantsHuman=true;escalation='price_review';
   if(!has('humor'))out.push(s.pidgin?vary(s,['I hear you o.','No wahala, I understand.']):vary(s,['I understand.','Fair enough — it’s a big purchase.']));
   out.push(`I’ve passed this to the owner, who handles prices personally — he’ll reply right here in this chat.${product?` (You were looking at the ${product.model}.)`:''}`);
-  out.push('Meanwhile, you can pay small small: check your Credit Direct limit at https://www.creditdirect.ng/know-your-limit, or for iPhones pay a 50% down payment in our shop.');
+  out.push('Meanwhile, you can pay small small: check your Credit Direct limit at https://www.creditdirect.ng/know-your-limit.');
   return reply();
  }
 

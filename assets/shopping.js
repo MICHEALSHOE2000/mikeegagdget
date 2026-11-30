@@ -14,7 +14,7 @@ shopReady=true;
 const find=sku=>data.find(v=>v.sku===sku);
 let cart=readCart(localStorage);
 const chosenColor=(v,color)=>v.colors.length===1?v.colors[0]:v.colors.includes(color)?color:'';
-function add(sku,color='',go=false){const v=find(sku);if(!v)throw Error('Choose a valid product.');if(!(v.price>0)||v.enabled===false||v.reviewRequired)throw Error('This option is not available yet.');if(v.stockStatus==='out_of_stock')throw Error('This option is out of stock.');const wanted=color;color=chosenColor(v,color);if(v.colors.length&&!color)throw Error('Please select a colour on the product page.');if(!v.colors.length)saveColourPref(localStorage,sku,wanted);window.mgTrack?.('add_to_cart',{currency:'NGN',value:v.price,items:[{item_id:sku,item_name:v.model,item_variant:v.storage,price:v.price,quantity:1}]});if(go){location.assign('/checkout/?'+new URLSearchParams({sku,color}));return;}const saved=addToCart(localStorage,{sku,color,quantity:1});cart=saved;render();showAddedToCart({model:v.model,image:v.image,storage:[v.capacity||v.storage,v.connectivity].filter(Boolean).join(' · '),color,condition:v.condition,quantity:cartLine(saved,sku,color)?.quantity||1,price:v.price});}
+function add(sku,color='',go=false){const v=find(sku);if(!v)throw Error('Choose a valid product.');if(!(v.price>0)||v.enabled===false||v.reviewRequired)throw Error('This option is not available yet.');if(v.stockStatus==='out_of_stock')throw Error('This option is out of stock.');const wanted=color;color=chosenColor(v,color);if(v.colors.length&&!color)throw Error('Please select a colour on the product page.');if(!v.colors.length)saveColourPref(localStorage,sku,wanted);window.mgTrack?.('add_to_cart',{currency:'NGN',value:v.price,items:[{item_id:sku,item_name:v.model,item_variant:v.storage,price:v.price,quantity:1}]});if(go){location.assign('/checkout/?'+new URLSearchParams({sku,color,payment:'outright'}));return;}const saved=addToCart(localStorage,{sku,color,quantity:1});cart=saved;render();showAddedToCart({model:v.model,image:v.image,storage:[v.capacity||v.storage,v.connectivity].filter(Boolean).join(' · '),color,condition:v.condition,quantity:cartLine(saved,sku,color)?.quantity||1,price:v.price});}
 // ---- Cart and checkout rendering. A line is identified by its exact variant SKU plus colour. ----
 const purchasableVariant=v=>!!v&&v.price>0&&v.enabled!==false&&!v.reviewRequired&&v.stockStatus!=='out_of_stock';
 const lineDetails=(v,row)=>{const size=optionLabel(v?.capacity||v?.storage||'');return [size,row.color&&!size.includes(row.color)?row.color:(v?.colourNote&&!row.color?'Colour confirmed with you':null),v?.condition,v?.connectivity?(v.simNote?`${v.connectivity} (${v.simNote})`:v.connectivity):null,v?.activation&&v.activation!=='To be confirmed'?v.activation:null].filter(Boolean);};
@@ -51,7 +51,7 @@ if(query.has('sku')&&$('checkout-form')){
  if(!purchasableVariant(v))throw Error('This option has no confirmed price yet, so it cannot be paid for. Choose another option.');
  if(!cartLine(cart,v.sku,color))cart=addToCart(localStorage,{sku:v.sku,color,quantity:1});
  }catch(e){$('checkout-error').textContent=e.message;}
- history.replaceState(null,'',location.pathname);
+ history.replaceState(null,'',location.pathname+(query.get('payment')==='outright'?'?payment=outright':''));
 }
 render();
 $('cart-items')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove],[data-inc],[data-dec]');if(!b)return;
@@ -123,12 +123,30 @@ if(form){
  const payMethod=()=>el.paymentMethod.value,syncNote=()=>{$('payment-note').textContent='';};
  const syncButton=()=>{const b=form.querySelector('[type=submit]');if(!busy)b.textContent=reserving()?'Reserve Now — Pay at Pickup':'Place Order';syncNote();};
  const cdOption=form.querySelector('[data-credit-direct-option]');
- const wanted=query.get('payment');if(wanted==='paystack')form.querySelector('[name=paymentMethod][value=paystack]').checked=true;
- fetch('/api/shop/settings').then(r=>r.ok?r.json():null).catch(()=>null).then(settings=>{rates=rateTable(settings?.deliveryRates||seedRows());updateDelivery();if(settings?.financing?.available){if(wanted==='credit_direct')cdOption.checked=true;}else{cdOption.disabled=true;cdOption.closest('.mg-pay-card').classList.add('is-unavailable');cdOption.closest('.mg-pay-card').querySelector('.mg-pay-desc').textContent='Currently unavailable. Choose bank transfer or Paystack.';if(cdOption.checked)form.querySelector('[name=paymentMethod][value=bank_transfer]').checked=true;}syncNote();});
+ const wanted=query.get('payment');
+ const creditOnly=wanted==='credit_direct',fullOnly=!creditOnly&&(['outright','paystack'].includes(wanted)||query.has('sku'));
+ const hideChoice=input=>{input.disabled=true;input.closest('.mg-pay-card').style.display='none';};
+ if(fullOnly)hideChoice(cdOption);
+ if(creditOnly){
+  for(const input of form.querySelectorAll('[name=paymentMethod]'))if(input!==cdOption)hideChoice(input);
+  cdOption.checked=true;
+  hideChoice(form.querySelector('[name=pickupChoice][value=reserve]'));
+ }
+ if(wanted==='paystack')form.querySelector('[name=paymentMethod][value=paystack]').checked=true;
+ let creditReady=false;
+ fetch('/api/shop/settings').then(r=>r.ok?r.json():null).catch(()=>null).then(settings=>{
+  rates=rateTable(settings?.deliveryRates||seedRows());creditReady=!!settings?.financing?.available;updateDelivery();
+  if(!creditReady&&!fullOnly){
+   cdOption.disabled=true;cdOption.closest('.mg-pay-card').classList.add('is-unavailable');
+   cdOption.closest('.mg-pay-card').querySelector('.mg-pay-desc').textContent='Credit Direct checkout is currently unavailable.';
+  }
+  syncNote();
+ });
  $('payment-options').addEventListener('change',syncNote);syncNote();updateDelivery();el.pickupDate.addEventListener('change',()=>check('pickupDate'));
  let requestId=crypto.randomUUID();
  form.addEventListener('input',()=>{if(!busy)requestId=crypto.randomUUID();});
  form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const button=form.querySelector('[type=submit]'),error=$('checkout-error');error.textContent='';
+  if(creditOnly&&!creditReady){error.textContent='Credit Direct checkout is unavailable. Please try again later.';return;}
   if(!cart.length||cart.some(row=>!(find(row.sku)?.price>0)||find(row.sku)?.enabled===false||find(row.sku)?.reviewRequired)){error.textContent='An item needs an updated price before payment. Your selection remains saved.';return;}
   const bad=Object.keys(rules).filter(name=>!check(name));
   if(bad.length){error.textContent='Please check the highlighted details.';const first=el[bad[0]];first.focus();first.scrollIntoView?.({block:'center',behavior:'smooth'});return;}
@@ -187,18 +205,20 @@ activateImages();
 
 // Pay Small Small: Credit Direct only. The instalment button is enabled once the server confirms Credit Direct is configured.
 if($('financing-selection')){const sku=query.get('sku')||query.get('phone'),v=find(sku),color=query.get('color')||'';const ready=purchasableVariant(v);
+ $('financing-status').textContent='Credit Direct is available for all phones.';
  const waLink=`<a href="${escape(whatsappOrderHref(v?.model||'device',[v?.storage,color].filter(Boolean).join(' · ')+' with Pay Small Small'))}" target="_blank" rel="noopener">Tap here to order on WhatsApp.</a>`;
  if(!v){$('financing-selection').innerHTML=`<p data-financing-message role="alert">Choose a device first: open it in the shop and tap “Pay Small Small”. ${waLink}</p>`;if(sku)logIssue('financing_unknown_sku',{sku});}
- else $('financing-selection').innerHTML=`<h2>${escape(v.model)}</h2><p>${escape(v.storage)} · ${escape(v.condition)}${color?' · '+escape(color):''}</p><p>${ready?money(v.price):'Price coming soon'}</p><p class="checkout-actions"><button type="button" class="btn btn-primary" data-credit-direct>Continue to Credit Direct</button> ${ready?'<button type="button" class="btn" data-outright>Buy outright with Paystack</button>':''} <a href="/${escape(v.slug)}/?storage=${encodeURIComponent(v.storage)}">View device</a></p><p data-financing-message role="alert"></p>`;
+ else $('financing-selection').innerHTML=`<h2>${escape(v.model)}</h2><p>${escape(v.storage)} · ${escape(v.condition)}${color?' · '+escape(color):''}</p><p>${ready?money(v.price):'Price coming soon'}</p><p class="checkout-actions"><button type="button" class="btn" data-credit-direct>Continue to Credit Direct</button> <a href="/${escape(v.slug)}/?storage=${encodeURIComponent(v.storage)}">View device</a></p><p data-financing-message role="alert"></p>`;
  const say=html=>{const el=document.querySelector('[data-financing-message]');if(el)el.innerHTML=html;};
  const busy=(b,on)=>{if(!b)return;b.classList.toggle('is-loading',on);b.setAttribute('aria-busy',String(on));b.disabled=on;};
- document.querySelector('[data-outright]')?.addEventListener('click',e=>{busy(e.currentTarget,true);try{add(v.sku||sku,color,true);}catch(err){busy(e.currentTarget,false);say(escape(err.message)+' '+waLink);logIssue('financing_outright_failed',{sku,message:err.message});}});
  const settings=fetch('/api/shop/settings').then(r=>r.ok?r.json():null).catch(()=>null);
  settings.then(st=>{if(st?.financing?.available)$('financing-status').textContent='Apply for instalments with Credit Direct. Credit Direct decides approval, down payment and repayments.';});
  // The button always answers: it waits for the Credit Direct check, then continues or says why it can't.
  document.querySelector('[data-credit-direct]')?.addEventListener('click',async e=>{const button=e.currentTarget;if(button.classList.contains('is-loading'))return;busy(button,true);say('');
   const st=await settings;
-  if(!st?.financing?.available){busy(button,false);say(`Pay Small Small is not available online right now.${ready?' You can buy outright with Paystack, or':''} ${waLink}`);logIssue('financing_unavailable',{sku});return;}
+  if(!st?.financing?.available){busy(button,false);say(`Pay Small Small is not available online right now.${ready?' Please try again later.':''} ${waLink}`);logIssue('financing_unavailable',{sku});return;}
   if(!ready){busy(button,false);say(`This option can’t be paid for online yet. ${waLink}`);logIssue('financing_not_purchasable',{sku});return;}
   try{add(v.sku||sku,color,false);location.assign('/checkout/?payment=credit_direct');setTimeout(()=>busy(button,false),12000);}catch(err){busy(button,false);say(escape(err.message)+' '+waLink);logIssue('financing_add_failed',{sku,message:err.message});}});
 }
+
+if(document.getElementById('financing-selection'))import('./iphone-plan.js').then(m=>m.hub(data)).catch(()=>{});

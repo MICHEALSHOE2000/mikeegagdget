@@ -76,7 +76,7 @@ test('7. humour and price objections: natural acknowledgement, handed to the own
 test('8. any price negotiation goes to the owner; Pay Small Small options are offered; no discount is ever promised',()=>{
  for(const m of ['iphone 15 pro max last price?','abeg reduce am','can you give me discount','your price is too high']){
   const r=chat([m]).r;assert.equal(r.reply.handoff,true,m);assert.equal(r.escalation,'price_review',m);assert.equal(r.state.wantsHuman,true);
-  assert.match(r.reply.text,/creditdirect\.ng\/know-your-limit/);assert.match(r.reply.text,/50% down payment/);
+  assert.match(r.reply.text,/creditdirect\.ng\/know-your-limit/);assert.doesNotMatch(r.reply.text,/50% down payment/);
   assert.doesNotMatch(r.reply.text,/I can (give|offer) you|discount of|reduced to/i);
  }
  assert.match(read('api/_ai-openai.mjs'),/request_human with reason price_review/);

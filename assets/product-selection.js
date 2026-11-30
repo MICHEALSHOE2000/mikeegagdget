@@ -9,7 +9,7 @@ const WA_TEXT='Tap here to order on WhatsApp.';
 async function refreshLive(product){
  const ctrl=typeof AbortController==='function'?new AbortController():null;const timer=setTimeout(()=>ctrl?.abort(),8000);
  try{const r=await fetch('/api/shop/catalog',{signal:ctrl?.signal});if(!r.ok)throw Error('catalogue '+r.status);const rows=await r.json();let changed=false;
-  for(const v of product.variants){const live=rows.find(x=>x.sku===product.slug+'|'+v.storage);if(live){changed=true;Object.assign(v,{price:live.price,originalPrice:live.originalPrice,deal:live.deal,enabled:live.enabled,capacity:live.capacity||v.capacity,condition:live.condition||v.condition,colors:live.colors,image:live.image,images:live.images,stockStatus:live.stockStatus,stockQty:live.stockQty,connectivity:live.connectivity??v.connectivity,activation:live.activation??v.activation,simNote:live.simNote??v.simNote,colourNote:live.colourNote??v.colourNote,description:live.description});}}
+  for(const v of product.variants){const live=rows.find(x=>x.sku===product.slug+'|'+v.storage);if(live){changed=true;product.brand=live.brand;product.category=live.category;Object.assign(v,{price:live.price,originalPrice:live.originalPrice,deal:live.deal,enabled:live.enabled,capacity:live.capacity||v.capacity,condition:live.condition||v.condition,colors:live.colors,image:live.image,images:live.images,stockStatus:live.stockStatus,stockQty:live.stockQty,connectivity:live.connectivity??v.connectivity,activation:live.activation??v.activation,simNote:live.simNote??v.simNote,colourNote:live.colourNote??v.colourNote,description:live.description});}}
   return changed;}
  catch(e){logIssue('live_catalogue_unavailable',{sku:product.slug,message:e?.name==='AbortError'?'timeout':e?.message});return false;}
  finally{clearTimeout(timer);}
@@ -20,6 +20,7 @@ export async function mountProductSelection(product){
  // so early taps are never lost while the catalogue loads on a slow connection.
  const live=refreshLive(product);
  const params=new URLSearchParams(location.search);
+ const outright=params.get('method')==='outright';
  const initial=product.variants.find(v=>product.slug+'|'+v.storage===params.get('sku'))||product.variants.find(v=>v.storage===params.get('storage'))||product.variants[0];
  const state={capacity:capacityOf(initial),condition:initial.condition||product.conditions[0],color:colorsOf(initial)[0]||''};
  if(params.has('color'))state.color=params.get('color');
@@ -57,7 +58,7 @@ export async function mountProductSelection(product){
   render();
  }
  const current=()=>resolveVariant(product.variants,pick(state));
- const checkoutHref=(action,v)=>(action==='buy'?'/checkout/?':'/financing/?')+new URLSearchParams({sku:product.slug+'|'+v.storage,phone:product.slug+'|'+v.storage,color:state.color,condition:state.condition});
+ const checkoutHref=(action,v)=>(action==='buy'?'/checkout/?payment=outright&':'/financing/?')+new URLSearchParams({sku:product.slug+'|'+v.storage,phone:product.slug+'|'+v.storage,color:state.color,condition:state.condition});
  const say=(text,whatsapp=false)=>{const el=panel.querySelector('[data-selection-status]');if(!el)return;el.classList.toggle('is-problem',!!text);el.innerHTML=escape(text||'').replace(escape(WA_TEXT),`<a href="${escape(whatsappOrderHref(product.model,[state.capacity,state.color,state.condition].filter(Boolean).join(' · ')))}" target="_blank" rel="noopener">${escape(WA_TEXT)}</a>`);if(whatsapp&&!text.includes(WA_TEXT))el.insertAdjacentHTML('beforeend',` <a href="${escape(whatsappOrderHref(product.model,state.capacity))}" target="_blank" rel="noopener">${escape(WA_TEXT)}</a>`);};
  const clearProblem=()=>{panel.querySelectorAll('.variant-field.is-missing').forEach(f=>f.classList.remove('is-missing'));say('');};
  // Why can't this be bought? Highlight the option to change, or offer WhatsApp when nothing online is buyable.
@@ -79,6 +80,7 @@ export async function mountProductSelection(product){
   // A choice with only one option is already selected: don't style it like something to tap.
   for(const g of panel.querySelectorAll('.selector-pills'))g.classList.toggle('is-only',g.querySelectorAll('button').length===1);
   panel.querySelector('[data-condition-label]').textContent=state.condition;
+  if(!outright&&(product.brand==='Apple'||product.slug.startsWith('iphone-')))import('./iphone-plan.js').then(m=>m.teaser(panel,product,valid?v:null,state.color)).catch(()=>{});
   panel.querySelector('[data-color-label]').textContent='Selected color: '+(state.color||'To confirm for the exact unit');
   panel.querySelector('[data-product-price]').textContent=v?(v.reviewRequired?'Not available yet':v.price>0?money(v.price):'Not available yet'):'Combination unavailable';
   panel.querySelector('[data-original-price]').textContent=v?.deal?money(v.originalPrice):'';
@@ -86,6 +88,8 @@ export async function mountProductSelection(product){
   panel.querySelector('[data-variant-label]').textContent=[product.model,state.capacity,state.color||v?.colourNote,state.condition,v?.connectivity?(v.simNote?`${v.connectivity} (${v.simNote})`:v.connectivity):'',v?.activation?(v.activation==='To be confirmed'?'Activation to be confirmed':v.activation):''].filter(Boolean).join(' · ');
   // Buy Now / Pay Small Small keep a working link at all times; a tap on an unbuyable selection is answered by
   // the click handler below (message + highlighted option) instead of doing nothing.
+  for(const link of document.querySelectorAll('[data-action="buy"]'))link.textContent='Pay outright';
+  if(outright)for(const link of document.querySelectorAll('[data-action="easyBuy"]'))link.style.display='none';
   document.querySelectorAll('[data-action="buy"],[data-action="easyBuy"]').forEach(a=>{a.removeAttribute('aria-disabled');a.classList.toggle('is-unbuyable',!valid);a.href=valid?checkoutHref(a.dataset.action,v):'#'+(a.dataset.action==='buy'?'buy':'pay-small-small');});
   panel.querySelector('[data-cart]').classList.toggle('is-unbuyable',!valid);
   {const stock=panel.querySelector('[data-stock]'),label=stockLabel(v);stock.hidden=!label;stock.textContent=label;stock.classList.toggle('is-out',v?.stockStatus==='out_of_stock');stock.classList.toggle('is-confirm',v?.stockStatus==='confirm');}

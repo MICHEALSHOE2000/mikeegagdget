@@ -4,6 +4,7 @@ import {validateReview,validGoogleReviewsUrl} from '../../commerce/reviews.mjs';
 const SETUP='Reviews are not set up yet: the reviews database migration has not been applied.';
 // Store settings, plus (kind=reviews) administrator-entered customer testimonials.
 export default async function handler(req,res){
+ if(req.query?.op==="iphone-plan"){const {planAdmin}=await import("../_iphone-plan.mjs");return planAdmin(req,res);}
  let user;try{user=await requireAdmin(req);}catch(e){return reply(res,401,{error:e.message});}
  const reviews=req.query?.kind==='reviews',delivery=req.query?.kind==='delivery';
  try{

@@ -31,6 +31,7 @@ export function productSchema(p,url,image){
  return {'@context':'https://schema.org','@type':'Product',name:p.model,brand:{'@type':'Brand',name:p.brand},description:productMeta(p).description,sku:p.slug,url,...(image?{image:[image]}:{}),...(offers.length?{offers}:{})};
 }
 export function applyExperience(html,file){
+ if(/(?:^|\/)financing\/apply\/index\.html$/.test(file))return html;
  if(!/<head[\s>]/i.test(html))return html;
  let out=html;
  if(!out.includes('/assets/experience.css'))out=out.replace('</head>',CSS+'\n</head>');

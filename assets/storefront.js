@@ -1,3 +1,4 @@
+import {showDeposit} from './storefront-ui.mjs';
 import {mergeLiveCatalogue} from '../commerce/catalogue-live.mjs';
 import {searchCatalogue,searchScore} from '../commerce/search.mjs';
 import {card,media,priceText,escape,activateImages,listable} from './storefront-ui.mjs';
@@ -14,10 +15,24 @@ import './category-carousel.js';
 if($('productGrid')) {
  const filterIds=['searchInput','categoryFilter','budgetFilter','brandFilter','conditionFilter','storageFilter','seriesFilter','connectivityFilter','colourFilter','sortFilter'];
  let catalog,loading,limit=8,featured=($('productGrid').dataset.featured||'').split(',').filter(Boolean),method=['outright','easy','swap'].includes(params.get('method'))?params.get('method'):'',searchVersion=0;
+ let planSettings;
+ import('./iphone-plan.js').then(async ({config})=>{
+  planSettings=await config();
+  if(!planSettings.enabled)return;
+  const tag=document.querySelector('[data-easybuy-tag]');
+  if(tag)tag.hidden=false;
+  const chooser=document.querySelector('#ways a[href="/financing/"] p');
+  if(chooser)chooser.textContent='Choose EasyBuy for iPhones and finish in store, or pay through Credit Direct.';
+  if(catalog)render();
+ }).catch(()=>{});
  const match=(item,term)=>searchScore(item,term)>=0;
  function loadCatalog(){if(catalog)return Promise.resolve(catalog);if(!loading)loading=fetch('/assets/store-catalog.json').then(r=>{if(!r.ok)throw new Error('Catalogue unavailable');return r.json();}).then(async data=>{try{const [response,settings]=await Promise.all([fetch('/api/shop/catalog'),fetch('/api/shop/settings').then(r=>r.ok?r.json():null).catch(()=>null)]);if(response.ok)data=mergeLiveCatalogue(data,await response.json());if(Array.isArray(settings?.featuredProducts)&&settings.featuredProducts.length)featured=settings.featuredProducts;}catch{}catalog=data.filter(listable).map(item=>({...item,series:item.series||(item.brand==='Samsung'?(item.model.match(/(?:S|A)\d+|Z (?:Fold|Flip)\s*\d+/i)?.[0]||''):'')}));const scope=document.body.dataset.categoryScope;const series=[...new Set(catalog.filter(p=>!scope||p.category===scope).map(p=>p.series).filter(Boolean))];$('seriesFilter').replaceChildren(new window.Option('All series',''),...series.map(s=>new window.Option(/^\d+$|^X$/.test(s)?'iPhone '+s:s,s)));if(params.get('series'))$('seriesFilter').value=params.get('series');return catalog;}).catch(e=>{loading=null;throw e;});return loading;}
- function purchaseLink(item){if(!method||!item.variants.some(v=>Number.isFinite(v.price))||!['iphones','samsung','pixel'].includes(item.category))return item.route;const variant=item.variants.find(v=>v.price)||item.variants[0];const q=new URLSearchParams({phone:`${item.slug}|${variant.storage}`});if(method==='swap')q.set('purchase','swap');if(method==='easy')return '/financing/?'+new URLSearchParams({sku:`${item.slug}|${variant.storage}`});const condition=$('conditionFilter').value;if(condition)q.set('condition',condition);return method==='swap'?`/swap/?target=${encodeURIComponent(`${item.slug}|${variant.storage}`)}`:method==='easy'?`/easybuy/?${q}`:item.route+'?storage='+encodeURIComponent(variant.storage);}
- function applyLinks(root,items){root.querySelectorAll('[data-model]').forEach(el=>{const item=items.find(p=>p.slug===el.dataset.model);if(!item)return;el.querySelectorAll('.store-photo, h3 a, .store-view').forEach(a=>a.href=purchaseLink(item));if(method&&item.variants.some(v=>Number.isFinite(v.price))&&['iphones','samsung','pixel'].includes(item.category))el.querySelector('.store-view').firstChild.textContent=method==='easy'?'Pay Small Small ':method==='swap'?'Swap to this phone ':'Buy Outright ';});}
+ function purchaseLink(item){if(method==='outright'){const url=new URL(item.route,location.origin);url.searchParams.set('method','outright');const variant=item.variants.find(v=>v.price>0);if(variant)url.searchParams.set('storage',variant.storage);return url.pathname+url.search;}if(!method||!item.variants.some(v=>Number.isFinite(v.price))||!['iphones','wifi-only','samsung','pixel'].includes(item.category))return item.route;const variant=item.variants.find(v=>v.price)||item.variants[0];const q=new URLSearchParams({phone:`${item.slug}|${variant.storage}`});if(method==='swap')q.set('purchase','swap');if(method==='easy')return '/financing/?'+new URLSearchParams({sku:`${item.slug}|${variant.storage}`});const condition=$('conditionFilter').value;if(condition)q.set('condition',condition);return method==='swap'?`/swap/?target=${encodeURIComponent(`${item.slug}|${variant.storage}`)}`:method==='easy'?`/easybuy/?${q}`:item.route+'?storage='+encodeURIComponent(variant.storage);}
+ function applyLinks(root,items){root.querySelectorAll('[data-model]').forEach(el=>{const item=items.find(p=>p.slug===el.dataset.model);if(!item)return;
+ if(planSettings?.enabled && method!=='outright'){
+  showDeposit(el,item.variants.map(v=>({...item,...v,sku:v.sku||item.slug+'|'+v.storage})),planSettings);
+ }
+ el.querySelectorAll('.store-photo, h3 a, .store-view').forEach(a=>a.href=purchaseLink(item));if(method&&item.variants.some(v=>Number.isFinite(v.price))&&['iphones','wifi-only','samsung','pixel'].includes(item.category))el.querySelector('.store-view').firstChild.textContent=method==='easy'?'Pay Small Small ':method==='swap'?'Swap to this phone ':'Buy Outright ';});}
  function filterItems(){if(document.body.dataset.categoryScope)$('categoryFilter').value=document.body.dataset.categoryScope;if(document.body.dataset.conditionScope)$('conditionFilter').value=document.body.dataset.conditionScope;const [min,max]=$('budgetFilter').value==='all'?[0,Infinity]:$('budgetFilter').value.split('-').map(Number);return catalog.filter(item=>(!$('seriesFilter').value||item.series===$('seriesFilter').value)&&match(item,$('searchInput').value)&&(!$('categoryFilter').value||item.category===$('categoryFilter').value)&&(!$('brandFilter').value||item.brand===$('brandFilter').value)&&(!$('conditionFilter').value||item.conditions.includes($('conditionFilter').value))).map(item=>({...item,variants:item.variants.filter(v=>(!$('connectivityFilter').value||v.connectivity===$('connectivityFilter').value)&&(!$('colourFilter').value||v.color?.split('/').map(c=>c.trim()).includes($('colourFilter').value))&&(!$('storageFilter').value||v.storage.split(/\s*[·—]\s*/)[0]===$('storageFilter').value)&&($('budgetFilter').value==='all'||(Number.isFinite(v.price)&&v.price>=min&&v.price<max)))})).filter(item=>item.variants.length);}
  // With no search or filter applied, the homepage leads with the featured mix; everything else follows.
  function pristine(){return !method&&!document.body.dataset.categoryScope&&!document.body.dataset.conditionScope&&filterIds.every(id=>{const el=$(id);return !el||el.value===(id==='budgetFilter'?'all':id==='sortFilter'?'newest':'');});}
@@ -56,4 +71,18 @@ if($('productGrid')) {
  syncChips();selectMethod();
  if(Object.values(urlKeys).some(k=>params.has(k))||method||document.body.dataset.categoryScope||document.body.dataset.pageType!=='home'||location.pathname.startsWith('/search'))update();
  else if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){update();observer.disconnect();}},{rootMargin:'250px'});observer.observe($('products'));}
+}
+
+const categoryGrid=document.querySelector('.category-products .product-grid');
+if(categoryGrid){
+ import('./iphone-plan.js').then(async({config})=>{
+  const settings=await config();
+  if(!settings.enabled)return;
+  const response=await fetch('/api/shop/catalog');
+  if(!response.ok)return;
+  const rows=await response.json();
+  for(const card of categoryGrid.querySelectorAll('[data-model]')){
+   showDeposit(card,rows.filter(v=>v.slug===card.dataset.model),settings);
+  }
+ }).catch(()=>{});
 }
