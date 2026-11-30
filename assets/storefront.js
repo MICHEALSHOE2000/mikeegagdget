@@ -72,3 +72,17 @@ if($('productGrid')) {
  if(Object.values(urlKeys).some(k=>params.has(k))||method||document.body.dataset.categoryScope||document.body.dataset.pageType!=='home'||location.pathname.startsWith('/search'))update();
  else if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){update();observer.disconnect();}},{rootMargin:'250px'});observer.observe($('products'));}
 }
+
+const categoryGrid=document.querySelector('.category-products .product-grid');
+if(categoryGrid){
+ import('./iphone-plan.js').then(async({config})=>{
+  const settings=await config();
+  if(!settings.enabled)return;
+  const response=await fetch('/api/shop/catalog');
+  if(!response.ok)return;
+  const rows=await response.json();
+  for(const card of categoryGrid.querySelectorAll('[data-model]')){
+   showDeposit(card,rows.filter(v=>v.slug===card.dataset.model),settings);
+  }
+ }).catch(()=>{});
+}
