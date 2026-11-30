@@ -72,12 +72,7 @@
 
 /* Compact cinematic hero: supplied product footage, fixed dimensions, no layout shift. */
 .store-home .hero-video-visual{height:auto;min-height:0;aspect-ratio:200/89;background:#050706 url('/assets/hero/mikee-premium-hero-poster.webp') center/cover no-repeat;border-radius:14px;isolation:isolate}
-.store-home .hero-video-visual::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#020403b8 0,#02040355 38%,transparent 70%),linear-gradient(0deg,#020403b5 0,transparent 55%);z-index:1;pointer-events:none}
 .hero-video-visual video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.hero-video-copy{position:absolute;z-index:2;left:24px;bottom:22px;display:flex;flex-direction:column;align-items:flex-start;color:#fff;max-width:250px}
-.hero-video-copy>span{font-size:10px;line-height:1.2;letter-spacing:.15em;color:#e8cb88;margin-bottom:7px}
-.hero-video-copy strong{font-size:18px;line-height:1.2;letter-spacing:-.025em}
-.hero-video-copy a{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:10px;color:#fff;font-size:12px;font-weight:700;border-bottom:1px solid #d8b45a}
 
 /* A truthful location treatment until a verified premises photograph is supplied. */
 .store-home .shop-location-visual{min-height:350px;padding:28px;background:#0d1712;color:#fff;border:1px solid #2d3e35;position:relative;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate}
@@ -92,8 +87,6 @@
 .shop-location-visual>a{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;width:max-content;min-height:44px;padding:10px 14px;border:1px solid #7d6b42;border-radius:6px;color:#f0d697;font-size:12px;font-weight:700}
 @media(max-width:760px){
  .store-home .hero-video-visual{height:auto;aspect-ratio:200/89;border-radius:10px}
- .hero-video-copy{left:16px;bottom:13px;max-width:210px}
- .hero-video-copy>span{font-size:8px;margin-bottom:5px}.hero-video-copy strong{font-size:15px}.hero-video-copy a{min-height:34px;margin-top:5px;font-size:11px}
  .store-home .shop-location-visual{min-height:300px;padding:22px}.location-top{top:18px;left:18px}.location-pin{width:54px;height:54px;margin-bottom:22px}.shop-location-visual>strong{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){.hero-video-visual video{display:none}}
