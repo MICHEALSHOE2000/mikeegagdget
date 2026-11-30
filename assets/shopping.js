@@ -45,13 +45,14 @@ function render(){
   $('checkout-total').innerHTML=cart.length?summaryRows():'';
  }
 }
+let checkoutSelectionValid=true;
 if(query.has('sku')&&$('checkout-form')){
  // Buy Now puts the exact variant in the saved cart (without doubling it) and checks out the whole cart.
  try{const v=find(query.get('sku'));if(!v)throw Error('This variant is not in the catalogue.');const color=chosenColor(v,query.get('color'));if(!v.colors.length)saveColourPref(localStorage,v.sku,query.get('color')||'');if(v.colors.length&&!color)throw Error('Choose the colour on the product page before buying.');
  if(!purchasableVariant(v))throw Error('This option has no confirmed price yet, so it cannot be paid for. Choose another option.');
  if(!cartLine(cart,v.sku,color))cart=addToCart(localStorage,{sku:v.sku,color,quantity:1});
- }catch(e){$('checkout-error').textContent=e.message;}
- history.replaceState(null,'',location.pathname+(query.get('payment')==='outright'?'?payment=outright':''));
+ }catch(e){checkoutSelectionValid=false;$('checkout-error').textContent=e.message;}
+ history.replaceState(history.state,'',location.pathname+(query.get('payment')==='outright'?'?payment=outright':''));
 }
 render();
 $('cart-items')?.addEventListener('click',e=>{const b=e.target.closest('[data-remove],[data-inc],[data-dec]');if(!b)return;
@@ -64,6 +65,23 @@ addEventListener('mikee:cart',()=>{if($('cart-items')){cart=readCart(localStorag
 
 const form=$('checkout-form');
 if(form){
+ // Measure checkout entry once per history entry, before reading customer details.
+ const checkoutUrl=new URL(location.href);
+ const safeCheckoutUrl=!checkoutUrl.hash&&[...checkoutUrl.searchParams].every(([key,value])=>key==='payment'&&['outright','paystack','credit_direct'].includes(value));
+ if(checkoutSelectionValid&&safeCheckoutUrl&&cart.length&&cart.every(row=>purchasableVariant(find(row.sku)))&&!history.state?.openaiCheckoutStarted){
+  const measure=()=>{
+   if(typeof window.oaiq!=='function')return;
+   history.replaceState({...history.state,openaiCheckoutStarted:true},'');
+   window.oaiq('measure','checkout_started',{type:'contents'});
+  };
+  if(typeof window.oaiq==='function')measure();
+  else{
+   const pixel=document.createElement('script');
+   pixel.src='/assets/openai-ads-pixel.js';
+   pixel.addEventListener('load',measure,{once:true});
+   document.head.append(pixel);
+  }
+ }
  const el=form.elements,DOMAINS=['gmail.com','yahoo.com','outlook.com','icloud.com','hotmail.com'];
  // Colour wishes for phones sold "colour to confirm" go into the order notes so the team sees them.
  {const lines=colourPrefNotes(cart,readColourPrefs(localStorage),sku=>{const v=find(sku);return v?[v.model,v.capacity||v.storage].filter(Boolean).join(' '):sku;});if(lines.length&&el.notes&&!/Preferred colour/.test(el.notes.value))el.notes.value=[el.notes.value.trim(),...lines].filter(Boolean).join('\n').slice(0,1000);}
