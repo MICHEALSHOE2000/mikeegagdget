@@ -36,6 +36,10 @@ export function finalizePage(html,path){
  if(out.includes(guideLink)&&!out.includes('<li><a href="/blog/">Blog</a></li>'))out=out.replace(guideLink,`${guideLink}<li><a href="/blog/">Blog</a></li><li><a href="/blog/phone-prices-in-nigeria-today">Phone prices today</a></li>`);
  // Analytics (GA4 + Microsoft Clarity) on every public page; never on admin pages.
  if(path!=='financing/apply'&&!/^admin(\/|$)/.test(path)&&!out.includes('/assets/site-analytics.js')&&out.includes('</head>'))out=out.replace('</head>','<script src="/assets/site-analytics.js"></script>\n</head>');
+ // Ads measurement is limited to public browsing pages, outside customer forms and account screens.
+ if(!/^(admin|account|checkout|cart|buy|swap|phone-swap)(\/|$)|^financing\//.test(path)&&!out.includes('/assets/openai-ads-pixel.js')){
+  out=out.replace('</head>','<script src="/assets/openai-ads-pixel.js"></script>\n</head>');
+ }
  // Pages showing a customer's own details are masked in Clarity recordings.
  if(/^(checkout|checkout\/complete|account|buy)$/.test(path))out=out.replace(/<main(?![^>]*data-clarity-mask)/,'<main data-clarity-mask="true"');
  return out;
