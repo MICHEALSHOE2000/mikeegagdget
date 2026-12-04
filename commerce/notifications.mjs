@@ -3,7 +3,7 @@
 import {notifyOnce,ADMIN_NOTIFY} from './email.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
-const STORE='1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos';
+const STORE='14B Pepple Street, Computer Village, Ikeja, Lagos';
 const WA='https://wa.me/2347086865133';
 export const shortOrderNo=ref=>String(ref||'').slice(5,13).toUpperCase();
 const when=d=>{try{return new Date(d).toLocaleString('en-NG',{timeZone:'Africa/Lagos',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});}catch{return '';}};

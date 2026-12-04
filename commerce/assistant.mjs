@@ -13,7 +13,7 @@ import {searchScore} from './search.mjs';
 import {findSwapPhones,parseSwapChecks,checksAnswered,swapQuote,SWAP_MODELS} from './assistant-swap.mjs';
 
 export const WHATSAPP_NUMBER='2347086865133';
-export const STORE_ADDRESS='1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos';
+export const STORE_ADDRESS='14B Pepple Street, Computer Village, Ikeja, Lagos';
 export const CONSENT_VERSION='2026-11-21';
 export const MAX_TEXT=500;
 export const LEAD_STATUSES=['new','exploring','interested','ready_to_buy','needs_human','converted','closed'];

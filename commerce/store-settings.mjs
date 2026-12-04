@@ -3,7 +3,7 @@ export const storeSettings = Object.freeze({
   deliveryFeeNgn: 0,
   deliveryLagos: 'Same-day delivery in Lagos',
   deliveryOtherStates: 'Delivery within 24–48 hours to other states',
-  pickupAddress: '1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos',
+  pickupAddress: '14B Pepple Street, Computer Village, Ikeja, Lagos',
   warrantyDays: 7,
   featuredProducts: ['iphone-18-pro-max','iphone-18-pro','iphone-17-pro-max','iphone-16-pro-max','iphone-15-pro-max','iphone-13'],
   // Default homepage mix for “Find your next device”; the administrator can publish a different selection.

@@ -96,7 +96,7 @@ The feed already carries this value per item, so this step is optional.
 ## Steps you must do in Merchant Center
 1. **Create or connect the account.** Go to merchants.google.com and sign in with the business Google account.
    - Business name: Mikee Gadget Plug.
-   - Business address: 1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos.
+   - Business address: 14B Pepple Street, Computer Village, Ikeja, Lagos.
    - Country: Nigeria.
 2. **Verify and claim mikeegadget.com.ng** under Settings → Business info → Website. Choose verification by Google Search Console (easiest if you have it), a DNS TXT record at your domain registrar, or an HTML meta tag. I can add a meta tag to the site if you send me the code Google gives you.
 3. **Add the product source.** Products → Add products → Add products from a file → **Enter a link to your file**:

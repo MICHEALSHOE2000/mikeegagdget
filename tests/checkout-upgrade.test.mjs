@@ -4,7 +4,7 @@ import {validateCheckout,EMAIL,PHONE} from '../commerce/checkout-validation.mjs'
 import {BANK_ACCOUNTS,PAYMENT_WHATSAPP} from '../commerce/bank-details.mjs';
 import create from '../api/shop/create.mjs';import {verify} from '../api/_shop.mjs';
 const read=f=>readFileSync(f,'utf8');
-const body=(x={})=>({requestId:'12345678-1234-1234-1234-123456789abc',firstName:'Ada',lastName:'Obi',email:'ada@gmail.com',phone:'08031234567',agreed:true,fulfillment:'delivery',state:'Lagos',lga:'Ikeja',address:'1 Ola Ayeni Street',items:[{sku:'a',quantity:1}],...x});
+const body=(x={})=>({requestId:'12345678-1234-1234-1234-123456789abc',firstName:'Ada',lastName:'Obi',email:'ada@gmail.com',phone:'08031234567',agreed:true,fulfillment:'delivery',state:'Lagos',lga:'Ikeja',address:'14B Pepple Street',items:[{sku:'a',quantity:1}],...x});
 test('state and LGA data: 36 states + FCT, 774 LGAs, official per-state counts, kept locally',()=>{
  assert.equal(NIGERIA_STATES.length,37);assert.equal(Object.values(STATE_LGAS).flat().length,774);
  const official={Abia:17,Adamawa:21,'Akwa Ibom':31,Anambra:21,Bauchi:20,Bayelsa:8,Benue:23,Borno:27,'Cross River':18,Delta:25,Ebonyi:13,Edo:18,Ekiti:16,Enugu:17,'Federal Capital Territory':6,Gombe:11,Imo:27,Jigawa:27,Kaduna:23,Kano:44,Katsina:34,Kebbi:21,Kogi:21,Kwara:16,Lagos:20,Nasarawa:13,Niger:25,Ogun:20,Ondo:18,Osun:30,Oyo:33,Plateau:17,Rivers:23,Sokoto:23,Taraba:16,Yobe:17,Zamfara:14};
