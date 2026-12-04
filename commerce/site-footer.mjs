@@ -13,7 +13,7 @@ export const SITE_FOOTER=`<footer class="mg-footer" id="contact">
 <div class="mg-footer-inner mg-footer-main">
 <div class="mg-footer-brand"><a class="mg-footer-logo" href="/" aria-label="Mikee Gadget Plug home"><span class="mg-footer-mark" aria-hidden="true">M</span><span>MIKEE<small>GADGET PLUG</small></span></a>
 <p class="mg-footer-tag">Genuine UK Used &amp; Brand New phones, tablets, watches and audio. Buy. Swap. Upgrade.</p>
-<ul class="mg-footer-contact"><li>${i.pin}<span>1 Ola Ayeni Street, Off Simbiat Abiola Way,<br>Computer Village, Ikeja, Lagos, Nigeria.</span></li>
+<ul class="mg-footer-contact"><li>${i.pin}<span>14B Pepple Street,<br>Computer Village, Ikeja, Lagos, Nigeria.</span></li>
 <li>${i.mail}<a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a></li>
 <li>${i.phone}<a href="tel:+2347086865133">+234 708 686 5133</a></li>
 <li>${i.wa}<a href="https://wa.me/2347086865133">Chat on WhatsApp</a></li></ul></div>

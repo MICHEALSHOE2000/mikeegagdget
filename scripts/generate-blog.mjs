@@ -71,7 +71,7 @@ ${post.shop.map(([text, href]) => `<a href="${href}">${esc(text)}</a>`).join('\n
 ${related.map(p => `<a href="/blog/${p.slug}">${esc(p.short || p.title)}</a>`).join('\n')}
 <a href="/blog/">All guides →</a>
 <h3>Visit or chat</h3>
-<p><strong>Mikee Gadget Plug</strong><br>1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos<br>WhatsApp: 0708 686 5133</p>
+<p><strong>Mikee Gadget Plug</strong><br>14B Pepple Street, Computer Village, Ikeja, Lagos<br>WhatsApp: 0708 686 5133</p>
 </aside>`;
 }
 

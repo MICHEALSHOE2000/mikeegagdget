@@ -5,7 +5,7 @@ export const SITE='https://www.mikeegadget.com.ng';
 export const BUSINESS={
  name:'Mikee Gadget Plug',legalName:'MIKEEGADGETS & COMMUNICATIONS LIMITED',alternateNames:['Mikee Gadget','Mikee Gadgets'],
  phone:'+2347086865133',email:'support@mikeegadget.com.ng',whatsapp:'https://wa.me/2347086865133',
- street:'1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village',locality:'Ikeja',region:'Lagos',country:'NG',
+ street:'14B Pepple Street, Computer Village',locality:'Ikeja',region:'Lagos',country:'NG',
  geo:{latitude:6.6018,longitude:3.3515},opens:'10:00',
  logo:`${SITE}/apple-touch-icon.png`,image:`${SITE}/images/store/mikee-shop-1280.webp`,
 };
@@ -22,7 +22,7 @@ export function organizationGraph(){
   {'@type':['MobilePhoneStore','ElectronicsStore'],'@id':`${SITE}/#store`,name:BUSINESS.name,parentOrganization:{'@id':`${SITE}/#organization`},url:`${SITE}/`,image:BUSINESS.image,
    telephone:BUSINESS.phone,email:BUSINESS.email,address,geo:{'@type':'GeoCoordinates',...BUSINESS.geo},areaServed:{'@type':'Country',name:'Nigeria'},
    currenciesAccepted:'NGN',paymentAccepted:'Card (Paystack), Bank transfer, Credit Direct instalments, Cash at store pickup',
-   hasMap:'https://www.google.com/maps/search/?api=1&query=1%20Ola%20Ayeni%20Street%20Ikeja%20Lagos',
+   hasMap:'https://www.google.com/maps/search/?api=1&query=14B%20Pepple%20Street%20Ikeja%20Lagos',
    description:'Phone and gadget store in Computer Village, Ikeja, Lagos selling UK-used and brand-new iPhones, Samsung and Google Pixel phones, iPads, tablets, smartwatches, AirPods and accessories, with delivery across Nigeria.'}]};
 }
 export const ldScript=obj=>`<script type="application/ld+json">${JSON.stringify(obj).replace(/</g,'\\u003c')}</script>`;
@@ -31,7 +31,7 @@ export function faqLd(list){return {'@context':'https://schema.org','@type':'FAQ
 
 // Questions Nigerian gadget buyers ask, with the store's verified answers.
 export const BUYER_FAQS=[
- {q:'Where is Mikee Gadget Plug located?',a:'Our store is at 1 Ola Ayeni Street, Off Simbiat Abiola Way, Computer Village, Ikeja, Lagos. You can visit to see, test and buy phones in person.'},
+ {q:'Where is Mikee Gadget Plug located?',a:'Our store is at 14B Pepple Street, Computer Village, Ikeja, Lagos. You can visit to see, test and buy phones in person.'},
  {q:'What time does the store open?',a:'Our Computer Village store opens at 10am.'},
  {q:'Who owns Mikee Gadget Plug?',a:'Mikee Gadget Plug is the trading name of MIKEEGADGETS & COMMUNICATIONS LIMITED, a gadget retailer in Computer Village, Ikeja, Lagos.'},
  {q:'What is the battery health of your UK-used phones?',a:'All our phones have battery health above 85%. You can check the exact reading when you inspect the phone.'},

@@ -44,7 +44,7 @@ const detail=l=>{const list=products.filter(p=>p.line===l.id);if(!list.length)re
 <div class="ipx-buy"><p class="ipx-price" aria-live="polite"><span class="ipx-was" data-was>${v.was?`<del>${money(v.was)}</del>`:''}</span><strong data-price>${money(v.price)}</strong><span class="ipx-save" data-save>${v.was?`Save ${money(v.was-v.price)}`:''}</span></p>
 <p class="ipx-stock" data-stock><span aria-hidden="true">●</span> In stock · ${esc(v.condition)}</p>
 <div class="ipx-actions"><a class="ipx-btn ipx-btn-primary" data-buy href="/${esc(p.slug)}/?sku=${encodeURIComponent(v.sku)}">Buy online</a><a class="ipx-btn ipx-btn-ghost" href="${storeLink}">Shop from store</a></div>
-<p class="ipx-note">Pay with Paystack, bank transfer or Pay Small Small. Pickup at 1 Ola Ayeni Street, Computer Village, or delivery nationwide.</p></div></div></article>`;};
+<p class="ipx-note">Pay with Paystack, bank transfer or Pay Small Small. Pickup at 14B Pepple Street, Computer Village, or delivery nationwide.</p></div></div></article>`;};
 
 const section=`<section class="ipx" aria-labelledby="ipx-title">
 <a class="ipx-banner" href="#ipad-mini"><img src="${IPAD_BANNER.replace('-1536.webp','-768.webp')}" srcset="${IPAD_BANNER.replace('-1536.webp','-768.webp')} 768w, ${IPAD_BANNER} 1536w" sizes="(max-width:1240px) 100vw, 1200px" width="1536" height="512" alt="iPad mini. Single-handedly awesome. Available now at Mikee Gadget Plug." fetchpriority="high" decoding="async"></a>

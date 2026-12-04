@@ -8,10 +8,10 @@ export const commerceSite = Object.freeze({
   whatsappNumber: "2347086865133",
   telephoneHref: "+2347086865133",
   telephoneDisplay: "0708 686 5133",
-  address: "1 Ola Ayeni Street, Off Simbiat Abiola Way, Ikeja, Computer Village, Lagos, Nigeria",
-  directionsUrl: "https://www.google.com/maps/search/?api=1&query=1%20Ola%20Ayeni%20Street%2C%20Off%20Simbiat%20Abiola%20Way%2C%20Ikeja%2C%20Computer%20Village%2C%20Lagos%2C%20Nigeria",
+  address: "14B Pepple Street, Ikeja, Computer Village, Lagos, Nigeria",
+  directionsUrl: "https://www.google.com/maps/search/?api=1&query=14B%20Pepple%20Street%2C%20Ikeja%2C%20Computer%20Village%2C%20Lagos%2C%20Nigeria",
   communityUrl: "",
-  delivery: "Home delivery across Lagos, transport park pickup in every other state, or free pickup at 1 Ola Ayeni Street, Computer Village, Ikeja. The delivery fee for your area is shown at checkout.",
+  delivery: "Home delivery across Lagos, transport park pickup in every other state, or free pickup at 14B Pepple Street, Computer Village, Ikeja. The delivery fee for your area is shown at checkout.",
   warranty: "All products come with a 7-day warranty.",
   usedIphoneBattery: "UK-used iPhones are supplied with battery health above 85%. Ask for the exact reading for the unit offered and confirm it during inspection.",
   easyBuyUrl: "/easy-buy/"
