@@ -45,7 +45,11 @@ if(root){
  const normalize=text=>String(text||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
  const matchingModels=(list,term)=>{
   const tokens=normalize(term).split(' ').filter(Boolean);
-  return modelChoices(list).filter(phone=>tokens.every(token=>normalize(`${phone.model} ${phone.brand}`).includes(token)));
+  // Also match with spaces removed, so "iphone12", "12promax" or "xr" still find the model.
+  return modelChoices(list).filter(phone=>{
+   const name=normalize(`${phone.model} ${phone.brand}`),compact=name.replace(/ /g,'');
+   return tokens.every(token=>name.includes(token)||compact.includes(token));
+  });
  };
  const questions=()=>[
   {key:'faceIdBroken',label:'Does Face ID work?',invert:true,applies:current()?.hasFaceId},
@@ -83,7 +87,7 @@ if(root){
  const device=(phone,showPrice=true)=>phone?`<div class="journey-device">${media(phone.image,phone.model)}<div><strong>${esc(phone.model)}</strong><span>${esc(phone.storage.replace(/Non-Active/gi,'Not Activated'))}</span>${showPrice&&phone.price?`<b>${money(phone.price)}</b>`:''}</div></div>`:'';
 
  function resultButtons(models,selectedSlug=''){
-  if(!models.length)return '<p class="model-no-results">No matching phones. Try a shorter name.</p>';
+  if(!models.length)return `<p class="model-no-results">No matching phones. Try a shorter name, or <a href="https://wa.me/${commerceSite.whatsappNumber}?text=${encodeURIComponent('Hello Mikee Gadget Plug, I want to swap my phone but I could not find it on the website. Please give me a quote.')}" target="_blank" rel="noopener">ask us on WhatsApp ↗</a> for a personal quote.</p>`;
   return models.slice(0,12).map(phone=>`<button type="button" class="model-result" data-model-slug="${esc(phone.slug)}" role="option" aria-selected="${phone.slug===selectedSlug}" ${phone.slug===selectedSlug?'aria-current="true"':''}><span>${esc(phone.model)}</span>${phone.slug===selectedSlug?'<b aria-hidden="true">✓</b>':'<span aria-hidden="true">→</span>'}</button>`).join('');
  }
 

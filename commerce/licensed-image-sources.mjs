@@ -1,4 +1,5 @@
-{
+// Plain JS module (not a JSON import) so older iPhones/Safari can load the storefront.
+export default {
   "airpods-pro-2": {
     "title": "AirPods Pro (2nd generation).jpg",
     "source": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg",
@@ -230,4 +231,4 @@
     "source": "https://neostore.ng/shop/cmsku9oq300dlkkpvtijug71t",
     "original": "https://images.neostore.ng/shop/c2053b64-8fe4-4181-97a3-78636a2f75a8-WhatsApp Image 2026-08-08 at 9.36.59 PM (1).webp"
   }
-}
+};

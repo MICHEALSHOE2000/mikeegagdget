@@ -1,11 +1,16 @@
 import {activateImages,dealCard} from './storefront-ui.mjs';
 activateImages();
 const $ = id => document.getElementById(id);
+// Pages using the shared header (#home-navigation) are toggled by shared-header.js;
+// only wire the legacy #navigation menu when it exists, so we never touch a null element.
 const menu=document.querySelector('.menu-toggle');
-const closeMenu=()=>{$('navigation').classList.remove('open');menu.setAttribute('aria-expanded','false');};
-menu?.addEventListener('click',()=>{const open=$('navigation').classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
-$('navigation')?.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
+const navigation=$('navigation');
+if(menu&&navigation){
+ const closeMenu=()=>{navigation.classList.remove('open');menu.setAttribute('aria-expanded','false');};
+ menu.addEventListener('click',()=>{const open=navigation.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+ navigation.addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus();}});
+}
 document.querySelectorAll('form').forEach(form=>form.addEventListener('submit',event=>event.preventDefault()));
 if($('buy-flow')) await import('./buy-flow.js');
 if($('deal-filters')){

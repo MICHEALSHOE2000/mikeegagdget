@@ -1,4 +1,5 @@
-{
+// Plain JS module (not a JSON import) so older iPhones/Safari can load the storefront.
+export default {
   "source": "https://support.apple.com/en-us/108044",
   "verified": "2026-11-12",
   "models": {
@@ -321,4 +322,4 @@
       "Black and white"
     ]
   }
-}
+};

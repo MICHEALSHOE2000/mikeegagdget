@@ -1,4 +1,5 @@
-{
+// Plain JS module (not a JSON import) so older iPhones/Safari can load the storefront.
+export default {
   "pixel-11-pro-xl": [
     {
       "image": "/images/store/revenes/pixel-11-pro-xl-32922-720.webp",
@@ -440,4 +441,4 @@
       "source": "https://revenes.com/product/google-pixel-6-uk-used/"
     }
   ]
-}
+};
