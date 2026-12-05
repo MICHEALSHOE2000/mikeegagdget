@@ -26,7 +26,7 @@ Neostore page 1 contained 24 results. The merchant selected Samsung phones and e
 
 Revenes returned 32 condition-specific product records covering 20 Pixel phone models. Eleven existing listings received missing primary images. The 81 additional gallery views cover 18 models. Existing Mikee primary images are retained. Generic promotional slides and disputed model matches are excluded. For example, the source reused the same file across the Pixel 9 Pro and Pro XL listings.
 
-Source and image URLs are recorded in commerce/licensed-image-sources.json and commerce/revenes-pixel-gallery.json. Merchant-confirmed Neostore and Revenes permission is documented in commerce/samsung-image-sources.json.
+Source and image URLs are recorded in commerce/licensed-image-sources.mjs and commerce/revenes-pixel-gallery.mjs. Merchant-confirmed Neostore and Revenes permission is documented in commerce/samsung-image-sources.json.
 
 ## Catalogue rollout
 

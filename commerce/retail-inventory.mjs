@@ -2,8 +2,8 @@
 import {repairCatalogue} from "./catalogue-repair.mjs";
 import {applyApprovedPrices} from "./approved-prices-2026-11-16.mjs";
 import {applyIpadRange} from "./ipad-range-2026-11-23.mjs";
-import pixelGalleries from './revenes-pixel-gallery.json' with {type:'json'};
-import licensedImages from './licensed-image-sources.json' with {type:'json'};
+import pixelGalleries from './revenes-pixel-gallery.mjs';
+import licensedImages from './licensed-image-sources.mjs';
 
 export const retailInventory = Object.freeze(applyIpadRange(applyApprovedPrices(repairCatalogue([
   {

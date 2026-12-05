@@ -1,4 +1,4 @@
-import licensed from '../commerce/licensed-image-sources.json' with {type:'json'};
+import licensed from '../commerce/licensed-image-sources.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';

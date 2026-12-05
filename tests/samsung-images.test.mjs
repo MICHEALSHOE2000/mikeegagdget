@@ -4,7 +4,7 @@ import {readFileSync, existsSync} from 'node:fs';
 import {products} from '../commerce/catalog.mjs';
 import {storeItems} from '../commerce/storefront-data.mjs';
 import {choices} from '../commerce/upgrade-core.mjs';
-import licensed from '../commerce/licensed-image-sources.json' with {type:'json'};
+import licensed from '../commerce/licensed-image-sources.mjs';
 const manifest=JSON.parse(readFileSync('commerce/samsung-image-sources.json','utf8'));
 
 test('approved Samsung photographs reach every assigned listing and buying choice',()=>{

@@ -1,5 +1,5 @@
 // Preserve legacy SKU keys; capacity and condition are independent display fields.
-import apple from './apple-colors.json' with {type:'json'};
+import apple from './apple-colors.mjs';
 export const capacityOf = v => v.capacity || v.storage.split(/\s*·\s*/)[0];
 export const wifiNotice = 'WiFi Only device: cellular calls, mobile data and SIM/eSIM service may be unavailable. Exact restrictions, activation status and supported functions must be confirmed for the individual device before purchase.';
 export function repairCatalogue(source) {

@@ -1,4 +1,4 @@
-import sources from './licensed-image-sources.json' with {type:'json'};
+import sources from './licensed-image-sources.mjs';
 import {escape} from '../assets/storefront-ui.mjs';
 
 export function modelImageCredit(slug, image) {

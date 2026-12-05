@@ -39,7 +39,7 @@ Credit Direct remains on hold: existing /easybuy routing continues to the existi
 Database RPC migration and image upload are not integration-tested because no isolated preview database is configured. No live card charge was attempted. Browser QA uses 320, 360, 390, 430 pixel iframe fixtures plus desktop; screenshots and measured outcomes are recorded separately.
 
 ## Main source files
-commerce/catalogue-repair.mjs, apple-colors.json, variant-selection.mjs, catalogue-live.mjs, admin-catalogue.mjs, csv.mjs, retail-inventory.mjs, conditions.mjs, storefront-data.mjs;
+commerce/catalogue-repair.mjs, apple-colors.mjs, variant-selection.mjs, catalogue-live.mjs, admin-catalogue.mjs, csv.mjs, retail-inventory.mjs, conditions.mjs, storefront-data.mjs;
 assets/product-selection.js, category-carousel.js, commerce.js, storefront.js, storefront-ui.mjs, unified.css, shopping.js, admin.js;
 api/admin/manage.mjs, api/admin/image.mjs;
 scripts/generate-commerce-pages.mjs, generate-shopping.mjs, unify-shopping.mjs, validate-site.mjs;
