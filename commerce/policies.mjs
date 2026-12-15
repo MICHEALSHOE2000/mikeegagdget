@@ -2,7 +2,7 @@
 // supplied. Edit this file to change a policy.
 import {BUYER_FAQS} from './seo.mjs';
 const nav='<ul class="policy-nav"><li><a href="/about/">About us</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/warranty-policy/">Warranty</a></li><li><a href="/returns-refunds/">Refund &amp; returns</a></li><li><a href="/delivery-policy/">Delivery</a></li><li><a href="/terms/">Terms</a></li><li><a href="/privacy-policy/">Privacy</a></li></ul>';
-const contact='<h2>Contact us</h2><ul class="policy-contact"><li><strong>Email:</strong> <a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a></li><li><strong>WhatsApp / phone:</strong> <a href="https://wa.me/2347086865133">0708 686 5133</a></li><li><strong>Website:</strong> <a href="https://www.mikeegadget.com.ng">www.mikeegadget.com.ng</a></li><li><strong>Store:</strong> 14B Pepple Street, Computer Village, Ikeja, Lagos</li></ul>';
+const contact='<h2>Contact us</h2><ul class="policy-contact"><li><strong>Email:</strong> <a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a></li><li><strong>WhatsApp / phone:</strong> <a href="https://wa.me/2349037925799">0903 792 5799</a></li><li><strong>Website:</strong> <a href="https://www.mikeegadget.com.ng">www.mikeegadget.com.ng</a></li><li><strong>Store:</strong> 14B Pepple Street, Computer Village, Ikeja, Lagos</li></ul>';
 const rights='<p>Nothing on this page limits any right you have under Nigerian consumer protection law.</p>';
 const wrap=(h1,body,{ownContact=false}={})=>`<div class="policy-page"><h1>${h1}</h1>${nav}${body}${rights}${ownContact?'':contact}</div>`;
 const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -19,8 +19,8 @@ export const policyPages=[
 <li><a href="/phone-swap">Swap</a> your current iPhone towards an upgrade.</li>
 <li>Home delivery across Lagos, transport-park delivery to every other state, and free pickup at our store (<a href="/delivery-policy/">delivery policy</a>).</li></ul>
 <h2>Visit us</h2><p>14B Pepple Street, Computer Village, Ikeja, Lagos. We open at 10am.</p>`)},
- {path:'contact',title:'Contact Mikee Gadget Plug',description:'Contact Mikee Gadget Plug in Computer Village, Ikeja, Lagos: call or WhatsApp 0708 686 5133, email support@mikeegadget.com.ng, or visit 14B Pepple Street. Opens 10am.',html:wrap('Contact Mikee Gadget Plug',`
-<ul class="policy-contact"><li><strong>Call or WhatsApp:</strong> <a href="tel:+2347086865133">0708 686 5133</a> · <a href="https://wa.me/2347086865133">Chat on WhatsApp</a></li>
+ {path:'contact',title:'Contact Mikee Gadget Plug',description:'Contact Mikee Gadget Plug in Computer Village, Ikeja, Lagos: call or WhatsApp 0903 792 5799, email support@mikeegadget.com.ng, or visit 14B Pepple Street. Opens 10am.',html:wrap('Contact Mikee Gadget Plug',`
+<ul class="policy-contact"><li><strong>Call or WhatsApp:</strong> <a href="tel:+2349037925799">0903 792 5799</a> · <a href="https://wa.me/2349037925799">Chat on WhatsApp</a></li>
 <li><strong>Email:</strong> <a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a></li>
 <li><strong>Store:</strong> 14B Pepple Street, Computer Village, Ikeja, Lagos (<a href="https://www.google.com/maps/search/?api=1&amp;query=14B%20Pepple%20Street%20Ikeja%20Lagos" rel="noopener">get directions</a>)</li>
 <li><strong>Opening time:</strong> 10am</li>
@@ -50,7 +50,7 @@ export const policyPages=[
 <ul><li>a <strong>full refund</strong>, processed within 5–10 business days; or</li><li>a <strong>replacement</strong> of the same model, subject to availability.</li></ul>
 <p>If the product passes inspection and works as it should, we return it to you and no refund is given.</p>
 <h2>Return procedure</h2>
-<ol><li>Within 7 days of receiving your item, contact <a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a> or WhatsApp <a href="https://wa.me/2347086865133">0708 686 5133</a>.</li><li>Give your order number, photos or videos of the defect, and a short description of the problem.</li><li>Once your request is approved, we send instructions to drop the product at our Computer Village store or hand it to our logistics partner.</li></ol>
+<ol><li>Within 7 days of receiving your item, contact <a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a> or WhatsApp <a href="https://wa.me/2349037925799">0903 792 5799</a>.</li><li>Give your order number, photos or videos of the defect, and a short description of the problem.</li><li>Once your request is approved, we send instructions to drop the product at our Computer Village store or hand it to our logistics partner.</li></ol>
 <h2>Shipping costs</h2>
 <ul><li>If the return is due to a factory defect, a fault present at delivery, or our mistake, Mikee Gadget Plug pays the return shipping cost.</li><li>If a product is returned without a valid reason, you pay the shipping cost.</li></ul>
 <h2>Refund timeline</h2>

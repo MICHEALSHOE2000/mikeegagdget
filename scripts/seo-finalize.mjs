@@ -48,7 +48,7 @@ export const LLMS_TXT=`# Mikee Gadget Plug
 
 > Phone and gadget store in Computer Village, Ikeja, Lagos, Nigeria (MIKEEGADGETS & COMMUNICATIONS LIMITED). Sells UK-used and brand-new iPhones, Samsung Galaxy and Google Pixel phones, iPads, tablets, smartwatches, AirPods and accessories, with delivery across Nigeria. Prices on product pages are live from the store's catalogue, in Nigerian naira.
 
-- Store: ${BUSINESS.street}, ${BUSINESS.locality}, ${BUSINESS.region}. Opens at 10am. Phone/WhatsApp: 0708 686 5133. Email: ${BUSINESS.email}
+- Store: ${BUSINESS.street}, ${BUSINESS.locality}, ${BUSINESS.region}. Opens at 10am. Phone/WhatsApp: 0903 792 5799. Email: ${BUSINESS.email}
 - All phones have battery health above 85%; every iPhone has working Face ID. 7-day warranty on every device.
 - Payment: card (Paystack), bank transfer, Pay Small Small with Credit Direct, or pay at store pickup. iPhones: 50% down payment option in store.
 
