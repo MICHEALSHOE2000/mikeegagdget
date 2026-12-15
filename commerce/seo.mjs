@@ -4,7 +4,7 @@
 export const SITE='https://www.mikeegadget.com.ng';
 export const BUSINESS={
  name:'Mikee Gadget Plug',legalName:'MIKEEGADGETS & COMMUNICATIONS LIMITED',alternateNames:['Mikee Gadget','Mikee Gadgets'],
- phone:'+2347086865133',email:'support@mikeegadget.com.ng',whatsapp:'https://wa.me/2347086865133',
+ phone:'+2349037925799',email:'support@mikeegadget.com.ng',whatsapp:'https://wa.me/2349037925799',
  street:'14B Pepple Street, Computer Village',locality:'Ikeja',region:'Lagos',country:'NG',
  geo:{latitude:6.6018,longitude:3.3515},opens:'10:00',
  logo:`${SITE}/apple-touch-icon.png`,image:`${SITE}/images/store/mikee-shop-1280.webp`,

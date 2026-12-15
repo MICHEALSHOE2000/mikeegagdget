@@ -4,4 +4,4 @@ export const BANK_ACCOUNTS=[
  {accountName:'MICHEAL BABATUNDE ADERINTO',bank:'PROVIDUS',accountNumber:'6501617899'},
 ];
 // WhatsApp number customers message to confirm a transfer (international format, digits only).
-export const PAYMENT_WHATSAPP='2347086865133';
+export const PAYMENT_WHATSAPP='2349037925799';

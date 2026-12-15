@@ -1,7 +1,7 @@
 // Mikee AI chat window. Loaded only when the visitor opens the chat. All answers come from /api/assistant; this file
 // holds no keys, prices or business rules. Everything shown is escaped; links are limited to this site and our
 // WhatsApp number.
-const API='/api/assistant',KEY='mikee-ai-v2',WA='https://wa.me/2347086865133';
+const API='/api/assistant',KEY='mikee-ai-v2',WA='https://wa.me/2349037925799';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeHref=u=>typeof u==='string'&&((/^\/[\w\-./?=&%]*$/.test(u)&&!u.startsWith('//'))||u.startsWith(WA))?u:'';
 const safeImg=u=>typeof u==='string'&&/^\/images\/[\w./-]+\.(webp|jpe?g|png|avif)$/i.test(u)?u:'';

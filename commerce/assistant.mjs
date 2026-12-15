@@ -12,7 +12,7 @@ import {pricedVariant} from './deals.mjs';
 import {searchScore} from './search.mjs';
 import {findSwapPhones,parseSwapChecks,checksAnswered,swapQuote,SWAP_MODELS} from './assistant-swap.mjs';
 
-export const WHATSAPP_NUMBER='2347086865133';
+export const WHATSAPP_NUMBER='2349037925799';
 export const STORE_ADDRESS='14B Pepple Street, Computer Village, Ikeja, Lagos';
 export const CONSENT_VERSION='2026-11-21';
 export const MAX_TEXT=500;
@@ -174,7 +174,7 @@ export const KNOWLEDGE=[
  {key:'swap',title:'Swap and upgrade',status:'verified',source:'Swap page',content:'You can swap your current iPhone towards an upgrade. Mikee AI gives an estimate from our swap price list (the same one used on /swap/); the final value is confirmed when we inspect the phone in store. Samsung and Google Pixel swaps are quoted by the team.'},
  {key:'swap_values',title:'Swap valuation rules',status:'verified',source:'Swap page (commerce/pricing.mjs)',content:'iPhone swap values come from the swap price list. Deductions: screen changed or cracked 10%, battery changed 5%, back glass changed or cracked 5%. Face ID problems need a technician to assess. Final value is subject to physical inspection.'},
  {key:'device_quality',title:'Battery health and Face ID',status:'verified',source:'Owner, 21 Nov 2026',content:'All our phones have battery health above 85%, and every iPhone we sell has working Face ID.'},
- {key:'support',title:'Customer support',status:'verified',source:'Policy pages',content:'WhatsApp or call 0708 686 5133, or email support@mikeegadget.com.ng.'},
+ {key:'support',title:'Customer support',status:'verified',source:'Policy pages',content:'WhatsApp or call 0903 792 5799, or email support@mikeegadget.com.ng.'},
  {key:'inspection',title:'Inspection and authenticity',status:'verified',source:'Warranty policy',content:'If you buy in store or collect your order, you can inspect and test the device before paying. Delivered orders are paid online first, so check the device as soon as it arrives and contact us straight away if anything is wrong. The 7-day warranty applies either way.'},
  {key:'authenticity_checks',title:'Device checks (iCloud, activation, originality)',status:'needs_confirmation',source:'',content:''},
  {key:'negotiation',title:'Prices and discounts',status:'verified',source:'Owner, 21 Nov 2026',content:'Website prices are the store’s approved prices, and Hot Deals already show their discount. Mikee AI never bargains: when a customer negotiates or asks for a better price, the chat is passed to the owner, who replies personally.'},

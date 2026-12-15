@@ -4,7 +4,7 @@ import {notifyOnce,ADMIN_NOTIFY} from './email.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const naira=n=>'₦'+Number(n||0).toLocaleString('en-NG');
 const STORE='14B Pepple Street, Computer Village, Ikeja, Lagos';
-const WA='https://wa.me/2347086865133';
+const WA='https://wa.me/2349037925799';
 export const shortOrderNo=ref=>String(ref||'').slice(5,13).toUpperCase();
 const when=d=>{try{return new Date(d).toLocaleString('en-NG',{timeZone:'Africa/Lagos',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});}catch{return '';}};
 const day=d=>{try{return new Date(d+'T12:00:00+01:00').toLocaleDateString('en-NG',{timeZone:'Africa/Lagos',weekday:'long',day:'numeric',month:'long'});}catch{return String(d||'');}};
@@ -14,8 +14,8 @@ function layout(title,intro,o,rows,extra=''){
  const html=`<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:0 auto;color:#17251f"><div style="background:#0a3d2c;color:#fff;padding:18px 22px;border-radius:12px 12px 0 0"><strong style="font-size:18px">Mikee Gadget Plug</strong></div><div style="border:1px solid #e3e7e4;border-top:0;padding:22px;border-radius:0 0 12px 12px"><h1 style="font-size:20px;margin:0 0 10px">${esc(title)}</h1><p style="margin:0 0 16px;line-height:1.55">${intro}</p>`
   +`<table style="width:100%;border-collapse:collapse;font-size:14px">${rows.map(([k,v])=>`<tr><td style="padding:6px 0;color:#5d6661">${esc(k)}</td><td style="padding:6px 0;text-align:right;font-weight:bold">${esc(v)}</td></tr>`).join('')}</table>`
   +`<h2 style="font-size:15px;margin:18px 0 6px">Items</h2><table style="width:100%;border-collapse:collapse;font-size:14px">${items.map(i=>`<tr><td style="padding:5px 0">${esc(i.name)} × ${i.qty}</td><td style="padding:5px 0;text-align:right">${naira(i.total)}</td></tr>`).join('')}</table>`
-  +`${extra}<p style="margin:20px 0 0;font-size:13px;color:#5d6661">Questions? Reply to this email, call 0708 686 5133 or <a href="${WA}">chat on WhatsApp</a>.<br>${esc(STORE)}</p></div></div>`;
- const text=[title,'',intro.replace(/<[^>]+>/g,''),'',...rows.map(([k,v])=>`${k}: ${v}`),'','Items:',...items.map(i=>`- ${i.name} × ${i.qty}: ${naira(i.total)}`),'',`Questions? Call 0708 686 5133 or WhatsApp ${WA}`,STORE].join('\n');
+  +`${extra}<p style="margin:20px 0 0;font-size:13px;color:#5d6661">Questions? Reply to this email, call 0903 792 5799 or <a href="${WA}">chat on WhatsApp</a>.<br>${esc(STORE)}</p></div></div>`;
+ const text=[title,'',intro.replace(/<[^>]+>/g,''),'',...rows.map(([k,v])=>`${k}: ${v}`),'','Items:',...items.map(i=>`- ${i.name} × ${i.qty}: ${naira(i.total)}`),'',`Questions? Call 0903 792 5799 or WhatsApp ${WA}`,STORE].join('\n');
  return {html,text};
 }
 const name=o=>o.customer?.firstName||'there';

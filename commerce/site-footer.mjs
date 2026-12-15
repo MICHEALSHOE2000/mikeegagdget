@@ -15,8 +15,8 @@ export const SITE_FOOTER=`<footer class="mg-footer" id="contact">
 <p class="mg-footer-tag">Genuine UK Used &amp; Brand New phones, tablets, watches and audio. Buy. Swap. Upgrade.</p>
 <ul class="mg-footer-contact"><li>${i.pin}<span>14B Pepple Street,<br>Computer Village, Ikeja, Lagos, Nigeria.</span></li>
 <li>${i.mail}<a href="mailto:support@mikeegadget.com.ng">support@mikeegadget.com.ng</a></li>
-<li>${i.phone}<a href="tel:+2347086865133">+234 708 686 5133</a></li>
-<li>${i.wa}<a href="https://wa.me/2347086865133">Chat on WhatsApp</a></li></ul></div>
+<li>${i.phone}<a href="tel:+2349037925799">+234 903 792 5799</a></li>
+<li>${i.wa}<a href="https://wa.me/2349037925799">Chat on WhatsApp</a></li></ul></div>
 ${col('Shop',[['iPhones','/iphones'],['Samsung','/samsung-phones'],['Google Pixel','/google-pixel-phones'],['iPads &amp; tablets','/shop/ipads/'],['Smartwatches','/shop/watches/'],['Hot Deals','/deals/']])}
 ${col('My Account',[['Saved items','/account/'],['Track an order','/account/'],['My cart','/cart/'],['Swap your phone','/phone-swap/']])}
 ${col('Customer Service',[['Warranty','/warranty-policy/'],['Order tracking','/account/'],['Shipping &amp; Delivery','/delivery-policy/'],['Returns, Refunds &amp; Replacement','/returns-refunds/']])}
